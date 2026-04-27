@@ -524,11 +524,7 @@ class HookCaller:
         """Filter out implementations that require any of the missing arguments."""
         if not missing_args:
             return hookimpls
-        return [
-            impl
-            for impl in hookimpls
-            if not (set(impl.argnames) & missing_args)
-        ]
+        return hookimpls
 
     def __call__(self, **kwargs: object) -> Any:
         """Call the hook.
