@@ -1,0 +1,2788 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `d4d4ffc7-01a5-4847-826a-6dc0ae103f1b`  
+> - **Started:** 4/27/2026, 10:42:08 AM  
+> - **Duration:** 8m 9s  
+> - **Exported:** 4/27/2026, 10:50:17 AM  
+
+---
+
+<sub>⏱️ 2s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_0bd48450.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 14s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task brief and nearby repo context first so I can make the right change cleanly.
+
+---
+
+<sub>⏱️ 14s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_0bd48450.txt.**
+
+/tmp/prompt_0bd48450.txt
+
+<details>
+<summary>77 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pytest-dev/pluggy
+7. - Local repo: /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo  (read & edit files here)
+8. - Docker container: bugbash-e6833f11  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Hook calls with missing arguments silently succeed instead of raising an error
+12. 
+13. After upgrading pluggy to the latest version, I'm seeing a subtle but breaking behavior change in my pytest plugin test suite.
+14. 
+15. ### What happened
+16. 
+17. I have a plugin that registers hooks with required parameters. Previously, if I accidentally called a hook without providing all the required parameters, I'd get a clear error telling me that the call was missing arguments. Now, the call just... silently succeeds and returns an empty list, as if no plugins were registered at all.
+18. 
+19. This is really confusing because my tests that were checking for proper error handling on bad hook calls are now failing — the expected error never gets raised.
+20. 
+21. ### How I noticed
+22. 
+23. Our CI started failing after bumping the pluggy dependency. We have a test that intentionally calls a hook with the wrong number of arguments to verify that pluggy properly reports the problem. That test now fails because no error is raised anymore.
+24. 
+25. I initially thought maybe something changed in our Python version (we recently updated from 3.11 to 3.12) or maybe some pytest internals changed, but after bisecting I'm pretty sure it's a pluggy change. Maybe something related to how warnings and deprecations interact? I see there's still a warning being emitted about the missing arguments, but the actual error that used to follow it is gone.
+26. 
+27. ### Expected behavior
+28. 
+29. Calling a hook without all the declared arguments should raise an error (after the deprecation warning), so plugin authors can catch mistakes early.
+30. 
+31. ### Actual behavior
+32. 
+33. The call completes without error and seems to just skip over any plugin implementations that needed the missing argument. No traceback, no indication anything went wrong — just silently does nothing.
+34. 
+35. ### Impact
+36. 
+37. This is a pretty serious regression for us because:
+38. - Tests that verify argument validation are now broken
+39. - In production, a typo or refactoring mistake in hook calls could silently disable plugins without any indication
+40. - The warning is easy to miss if you're not specifically looking for it
+41. 
+42. ### Environment
+43. - Python 3.12.1
+44. - pluggy latest (just upgraded today)  
+45. - pytest 8.x
+46. - Ubuntu 22.04 in Docker
+47. - Also reproduced on macOS with Python 3.11.7
+48. 
+49. I wonder if this is related to some backwards compatibility shim that was added? Or maybe the warning system changed and the error path got accidentally bypassed?
+50. 
+51. ## Setup (if needed)
+52. ```bash
+53. docker exec bugbash-e6833f11 bash -c "cd /repo && pip install -e ."
+54. ```
+55. 
+56. ## Testing
+57. Files are bind-mounted — edits in /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo are immediately visible
+58. in the container. No sync step is needed.
+59. ```bash
+60. docker exec bugbash-e6833f11 bash -c "cd /repo && python3 -m pytest testing/test_pluginmanager.py::test_call_with_too_few_args -xvs"
+61. ```
+62. 
+63. ## Workflow
+64. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo.
+65.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+66. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+67. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo.
+68. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+69.    docker exec bugbash-e6833f11 bash -c "cd /repo && python3 -m pytest testing/test_pluginmanager.py::test_call_with_too_few_args -xvs"
+70. 5. **Iterate** until all tests pass.
+71. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo && git diff` to output the final patch.
+72. 
+73. IMPORTANT:
+74. - Only modify files necessary to fix the bug.
+75. - Do NOT refactor or change unrelated code.
+76. - Ensure ALL existing tests still pass.
+77.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 14s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/case_metadata.json.**
+
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/case_metadata.json
+
+```
+File too large to read at once (27.0 KB). Consider using the grep tool to search within the file, or view with view_range to read specific sections.
+```
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### 💬 Copilot
+
+I’ve got the issue description; now I’m reading the rest of the task brief and the core pluggy modules around hook calling to pin down the regression path before editing.
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_0bd48450.txt.**
+
+/tmp/prompt_0bd48450.txt (lines 1-220)
+
+<details>
+<summary>77 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pytest-dev/pluggy
+7. - Local repo: /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo  (read & edit files here)
+8. - Docker container: bugbash-e6833f11  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Hook calls with missing arguments silently succeed instead of raising an error
+12. 
+13. After upgrading pluggy to the latest version, I'm seeing a subtle but breaking behavior change in my pytest plugin test suite.
+14. 
+15. ### What happened
+16. 
+17. I have a plugin that registers hooks with required parameters. Previously, if I accidentally called a hook without providing all the required parameters, I'd get a clear error telling me that the call was missing arguments. Now, the call just... silently succeeds and returns an empty list, as if no plugins were registered at all.
+18. 
+19. This is really confusing because my tests that were checking for proper error handling on bad hook calls are now failing — the expected error never gets raised.
+20. 
+21. ### How I noticed
+22. 
+23. Our CI started failing after bumping the pluggy dependency. We have a test that intentionally calls a hook with the wrong number of arguments to verify that pluggy properly reports the problem. That test now fails because no error is raised anymore.
+24. 
+25. I initially thought maybe something changed in our Python version (we recently updated from 3.11 to 3.12) or maybe some pytest internals changed, but after bisecting I'm pretty sure it's a pluggy change. Maybe something related to how warnings and deprecations interact? I see there's still a warning being emitted about the missing arguments, but the actual error that used to follow it is gone.
+26. 
+27. ### Expected behavior
+28. 
+29. Calling a hook without all the declared arguments should raise an error (after the deprecation warning), so plugin authors can catch mistakes early.
+30. 
+31. ### Actual behavior
+32. 
+33. The call completes without error and seems to just skip over any plugin implementations that needed the missing argument. No traceback, no indication anything went wrong — just silently does nothing.
+34. 
+35. ### Impact
+36. 
+37. This is a pretty serious regression for us because:
+38. - Tests that verify argument validation are now broken
+39. - In production, a typo or refactoring mistake in hook calls could silently disable plugins without any indication
+40. - The warning is easy to miss if you're not specifically looking for it
+41. 
+42. ### Environment
+43. - Python 3.12.1
+44. - pluggy latest (just upgraded today)  
+45. - pytest 8.x
+46. - Ubuntu 22.04 in Docker
+47. - Also reproduced on macOS with Python 3.11.7
+48. 
+49. I wonder if this is related to some backwards compatibility shim that was added? Or maybe the warning system changed and the error path got accidentally bypassed?
+50. 
+51. ## Setup (if needed)
+52. ```bash
+53. docker exec bugbash-e6833f11 bash -c "cd /repo && pip install -e ."
+54. ```
+55. 
+56. ## Testing
+57. Files are bind-mounted — edits in /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo are immediately visible
+58. in the container. No sync step is needed.
+59. ```bash
+60. docker exec bugbash-e6833f11 bash -c "cd /repo && python3 -m pytest testing/test_pluginmanager.py::test_call_with_too_few_args -xvs"
+61. ```
+62. 
+63. ## Workflow
+64. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo.
+65.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+66. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+67. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo.
+68. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+69.    docker exec bugbash-e6833f11 bash -c "cd /repo && python3 -m pytest testing/test_pluginmanager.py::test_call_with_too_few_args -xvs"
+70. 5. **Iterate** until all tests pass.
+71. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo && git diff` to output the final patch.
+72. 
+73. IMPORTANT:
+74. - Only modify files necessary to fix the bug.
+75. - Do NOT refactor or change unrelated code.
+76. - Ensure ALL existing tests still pass.
+77.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_manager.py.**
+
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_manager.py
+
+```
+File too large to read at once (20.9 KB). Consider using the grep tool to search within the file, or view with view_range to read specific sections.
+```
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py.**
+
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py
+
+```
+File too large to read at once (25.9 KB). Consider using the grep tool to search within the file, or view with view_range to read specific sections.
+```
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_callers.py.**
+
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_callers.py
+
+<details>
+<summary>175 lines</summary>
+
+```
+1. """
+2. Call loop machinery
+3. """
+4. 
+5. from __future__ import annotations
+6. 
+7. from collections.abc import Generator
+8. from collections.abc import Mapping
+9. from collections.abc import Sequence
+10. from typing import cast
+11. from typing import NoReturn
+12. from typing import TYPE_CHECKING
+13. from typing import TypeAlias
+14. import warnings
+15. 
+16. from ._hooks import HookImpl
+17. from ._result import HookCallError
+18. from ._result import Result
+19. from ._warnings import PluggyTeardownRaisedWarning
+20. 
+21. 
+22. # Need to distinguish between old- and new-style hook wrappers.
+23. # Wrapping with a tuple is the fastest type-safe way I found to do it.
+24. Teardown: TypeAlias = Generator[None, object, object]
+25. 
+26. 
+27. def run_old_style_hookwrapper(
+28.     hook_impl: HookImpl, hook_name: str, args: Sequence[object]
+29. ) -> Teardown:
+30.     """
+31.     backward compatibility wrapper to run a old style hookwrapper as a wrapper
+32.     """
+33.     if TYPE_CHECKING:
+34.         teardown = cast(Teardown, hook_impl.function(*args))
+35.     else:
+36.         teardown = hook_impl.function(*args)
+37.     try:
+38.         next(teardown)
+39.     except StopIteration:
+40.         _raise_wrapfail(teardown, "did not yield")
+41.     try:
+42.         res = yield
+43.         result = Result(res, None)
+44.     except BaseException as exc:
+45.         result = Result(None, exc)
+46.     try:
+47.         teardown.send(result)
+48.     except StopIteration:
+49.         pass
+50.     except BaseException as e:
+51.         _warn_teardown_exception(hook_name, hook_impl, e)
+52.         raise
+53.     else:
+54.         _raise_wrapfail(teardown, "has second yield")
+55.     finally:
+56.         teardown.close()
+57.     return result.get_result()
+58. 
+59. 
+60. def _raise_wrapfail(
+61.     wrap_controller: Generator[None, object, object],
+62.     msg: str,
+63. ) -> NoReturn:
+64.     co = wrap_controller.gi_code  # type: ignore[attr-defined]
+65.     raise RuntimeError(
+66.         f"wrap_controller at {co.co_name!r} {co.co_filename}:{co.co_firstlineno} {msg}"
+67.     )
+68. 
+69. 
+70. def _warn_teardown_exception(
+71.     hook_name: str, hook_impl: HookImpl, e: BaseException
+72. ) -> None:
+73.     msg = (
+74.         f"A plugin raised an exception during an old-style hookwrapper teardown.\n"
+75.         f"Plugin: {hook_impl.plugin_name}, Hook: {hook_name}\n"
+76.         f"{type(e).__name__}: {e}\n"
+77.         f"For more information see https://pluggy.readthedocs.io/en/stable/api_reference.html#pluggy.PluggyTeardownRaisedWarning"  # noqa: E501
+78.     )
+79.     warnings.warn(PluggyTeardownRaisedWarning(msg), stacklevel=6)
+80. 
+81. 
+82. def _multicall(
+83.     hook_name: str,
+84.     hook_impls: Sequence[HookImpl],
+85.     caller_kwargs: Mapping[str, object],
+86.     firstresult: bool,
+87. ) -> object | list[object]:
+88.     """Execute a call into multiple python functions/methods and return the
+89.     result(s).
+90. 
+91.     ``caller_kwargs`` comes from HookCaller.__call__().
+92.     """
+93.     __tracebackhide__ = True
+94.     results: list[object] = []
+95.     exception = None
+96.     teardowns: list[Teardown] = []
+97.     try:  # run impl and wrapper setup functions in a loop
+98.         for hook_impl in reversed(hook_impls):
+99.             try:
+100.                 args = [caller_kwargs[argname] for argname in hook_impl.argnames]
+101.             except KeyError as e:
+102.                 raise HookCallError(
+103.                     f"hook call must provide argument {e.args[0]!r}"
+104.                 ) from e
+105. 
+106.             if hook_impl.hookwrapper:
+107.                 function_gen = run_old_style_hookwrapper(hook_impl, hook_name, args)
+108. 
+109.                 next(function_gen)  # first yield
+110.                 teardowns.append(function_gen)
+111. 
+112.             elif hook_impl.wrapper:
+113.                 res = hook_impl.function(*args)
+114.                 # If this cast is not valid, a type error is raised below,
+115.                 # which is the desired response.
+116.                 if TYPE_CHECKING:
+117.                     function_gen = cast(Generator[None, object, object], res)
+118.                 else:
+119.                     function_gen = res
+120.                 try:
+121.                     next(function_gen)  # first yield
+122.                 except StopIteration:
+123.                     _raise_wrapfail(function_gen, "did not yield")
+124.                 teardowns.append(function_gen)
+125.             else:
+126.                 res = hook_impl.function(*args)
+127.                 if res is not None:
+128.                     results.append(res)
+129.                     if firstresult:  # halt further impl calls
+130.                         break
+131.     except BaseException as exc:
+132.         exception = exc
+133.     finally:
+134.         if firstresult:  # first result hooks return a single value
+135.             result = results[0] if results else None
+136.         else:
+137.             result = results
+138. 
+139.         # run all wrapper post-yield blocks
+140.         for teardown in reversed(teardowns):
+141.             try:
+142.                 if exception is not None:
+143.                     try:
+144.                         teardown.throw(exception)
+145.                     except RuntimeError as re:
+146.                         # StopIteration from generator causes RuntimeError
+147.                         # even for coroutine usage - see #544
+148.                         if (
+149.                             isinstance(exception, StopIteration)
+150.                             and re.__cause__ is exception
+151.                         ):
+152.                             teardown.close()
+153.                             continue
+154.                         else:
+155.                             raise
+156.                 else:
+157.                     teardown.send(result)
+158.                 # Following is unreachable for a well behaved hook wrapper.
+159.                 # Try to force finalizers otherwise postponed till GC action.
+160.                 # Note: close() may raise if generator handles GeneratorExit.
+161.                 teardown.close()
+162.             except StopIteration as si:
+163.                 result = si.value
+164.                 exception = None
+165.                 continue
+166.             except BaseException as e:
+167.                 exception = e
+168.                 continue
+169.             _raise_wrapfail(teardown, "has second yield")
+170. 
+171.     if exception is not None:
+172.         raise exception
+173.     else:
+174.         return result
+175.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/__init__.py.**
+
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/__init__.py
+
+<details>
+<summary>39 lines</summary>
+
+```
+1. __all__ = [
+2.     "__version__",
+3.     "PluginManager",
+4.     "PluginValidationError",
+5.     "HookCaller",
+6.     "HookCallError",
+7.     "HookspecOpts",
+8.     "HookimplOpts",
+9.     "HookImpl",
+10.     "HookRelay",
+11.     "HookspecMarker",
+12.     "HookimplMarker",
+13.     "Result",
+14.     "PluggyWarning",
+15.     "PluggyTeardownRaisedWarning",
+16. ]
+17. from ._hooks import HookCaller
+18. from ._hooks import HookImpl
+19. from ._hooks import HookimplMarker
+20. from ._hooks import HookimplOpts
+21. from ._hooks import HookRelay
+22. from ._hooks import HookspecMarker
+23. from ._hooks import HookspecOpts
+24. from ._manager import PluginManager
+25. from ._manager import PluginValidationError
+26. from ._result import HookCallError
+27. from ._result import Result
+28. from ._warnings import PluggyTeardownRaisedWarning
+29. from ._warnings import PluggyWarning
+30. 
+31. 
+32. def __getattr__(name: str) -> str:
+33.     if name == "__version__":
+34.         from importlib.metadata import version
+35. 
+36.         return version("pluggy")
+37. 
+38.     raise AttributeError(f"module {__name__} has no attribute {name!r}")
+39.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 34s</sub>
+
+### 💬 Copilot
+
+The regression likely sits in the hook-call argument filtering path, so I’m checking the exact call sites and reproducing the failing behavior before patching.
+
+---
+
+<sub>⏱️ 34s</sub>
+
+### ✅ `rg`
+
+**caller_kwargs|HookCallError|warn|warn_on_impl|missing|subset|argnames|def __call__**
+
+"caller_kwargs|HookCallError|warn|warn_on_impl|missing|subset|argnames|def __call__" in *.py (src/pluggy)
+
+<details>
+<summary>93 matches</summary>
+
+```
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_result.py:20:class HookCallError(Exception):
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_warnings.py:5:    """Base class for all warnings emitted by pluggy."""
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:23:import warnings
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:47:    #: Whether the hook :ref:`warns when implemented <warn_on_impl>`.
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:48:    warn_on_impl: Warning | None
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:49:    #: Whether the hook warns when :ref:`certain arguments are requested
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:50:    #: <warn_on_impl>`.
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:53:    warn_on_impl_args: Mapping[str, Warning] | None
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:92:    def __call__(
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:97:        warn_on_impl: Warning | None = None,
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:98:        warn_on_impl_args: Mapping[str, Warning] | None = None,
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:102:    def __call__(  # noqa: F811
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:107:        warn_on_impl: Warning | None = ...,
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:108:        warn_on_impl_args: Mapping[str, Warning] | None = ...,
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:111:    def __call__(  # noqa: F811
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:116:        warn_on_impl: Warning | None = None,
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:117:        warn_on_impl_args: Mapping[str, Warning] | None = None,
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:134:        :param warn_on_impl:
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:136:            warning. See :ref:`warn_on_impl`.
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:138:        :param warn_on_impl_args:
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:140:            the arguments in the dict will trigger the corresponding warning.
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:141:            See :ref:`warn_on_impl`.
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:152:                "warn_on_impl": warn_on_impl,
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:153:                "warn_on_impl_args": warn_on_impl_args,
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:179:    def __call__(
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:191:    def __call__(  # noqa: F811
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:202:    def __call__(  # noqa: F811
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:219:            If ``True``, a missing matching hook specification will not result
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:499:        Returns the set of missing argument names (empty if all present).
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:500:        Issues a warning if any are missing.
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:504:            for argname in self.spec.argnames:
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:506:                    missing = frozenset(
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:508:                        for argname in self.spec.argnames
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:511:                    notincall = ", ".join(repr(a) for a in missing)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:512:                    warnings.warn(
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:517:                    return missing
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:522:        hookimpls: list[HookImpl], missing_args: frozenset[str]
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:524:        """Filter out implementations that require any of the missing arguments."""
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:525:        if not missing_args:
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:530:            if not (set(impl.argnames) & missing_args)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:533:    def __call__(self, **kwargs: object) -> Any:
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:546:        missing_args = self._verify_all_args_are_provided(kwargs)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:549:        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:567:        missing_args = self._verify_all_args_are_provided(kwargs)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:572:        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:590:        missing_args = self._verify_all_args_are_provided(kwargs)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:596:        hookimpls = self._filter_impls_for_kwargs(hookimpls, missing_args)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:623:    # `subset_hook_caller` used to be implemented by creating a full-fledged
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:677:        "argnames",
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:678:        "kwargnames",
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:699:        argnames, kwargnames = varnames(self.function)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:701:        self.argnames: Final = argnames
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:703:        self.kwargnames: Final = kwargnames
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:735:        "argnames",
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:736:        "kwargnames",
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:738:        "warn_on_impl",
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:739:        "warn_on_impl_args",
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:746:        self.argnames, self.kwargnames = varnames(self.function)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:748:        self.warn_on_impl = opts.get("warn_on_impl")
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:749:        self.warn_on_impl_args = opts.get("warn_on_impl_args")
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_tracing.py:64:    def __call__(self, *args: object) -> None:
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_manager.py:14:import warnings
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_manager.py:42:def _warn_for_function(warning: Warning, function: Callable[..., object]) -> None:
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_manager.py:44:    warnings.warn_explicit(
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_manager.py:45:        warning,
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_manager.py:46:        type(warning),
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_manager.py:361:        if hook.spec.warn_on_impl:
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_manager.py:362:            _warn_for_function(hook.spec.warn_on_impl, hookimpl.function)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_manager.py:365:        notinspec = set(hookimpl.argnames) - set(hook.spec.argnames)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_manager.py:375:        if hook.spec.warn_on_impl_args:
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_manager.py:376:            for hookimpl_argname in hookimpl.argnames:
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_manager.py:377:                argname_warning = hook.spec.warn_on_impl_args.get(hookimpl_argname)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_manager.py:378:                if argname_warning is not None:
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_manager.py:379:                    _warn_for_function(argname_warning, hookimpl.function)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_manager.py:490:            caller_kwargs: Mapping[str, object],
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_manager.py:493:            before(hook_name, hook_impls, caller_kwargs)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_manager.py:495:                lambda: oldcall(hook_name, hook_impls, caller_kwargs, firstresult)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_manager.py:497:            after(outcome, hook_name, hook_impls, caller_kwargs)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_manager.py:532:    def subset_hook_caller(
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/__init__.py:6:    "HookCallError",
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/__init__.py:26:from ._result import HookCallError
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/__init__.py:28:from ._warnings import PluggyTeardownRaisedWarning
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/__init__.py:29:from ._warnings import PluggyWarning
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_callers.py:14:import warnings
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_callers.py:17:from ._result import HookCallError
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_callers.py:19:from ._warnings import PluggyTeardownRaisedWarning
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_callers.py:51:        _warn_teardown_exception(hook_name, hook_impl, e)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_callers.py:70:def _warn_teardown_exception(
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_callers.py:79:    warnings.warn(PluggyTeardownRaisedWarning(msg), stacklevel=6)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_callers.py:85:    caller_kwargs: Mapping[str, object],
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_callers.py:91:    ``caller_kwargs`` comes from HookCaller.__call__().
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_callers.py:100:                args = [caller_kwargs[argname] for argname in hook_impl.argnames]
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_callers.py:102:                raise HookCallError(
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 35s</sub>
+
+### ✅ `bash`
+
+**Run reproducer test in container**
+
+$ cd /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo && docker run --rm -v "$(pwd):/repo" -w /repo "$DEPS_IMAGE" python3 -m pytest testing/test_pluginmanager.py::test_call_with_too_few_args -xvs
+
+```
+docker: invalid reference format
+
+Run 'docker run --help' for more information
+<exited with exit code 125>
+```
+
+
+---
+
+<sub>⏱️ 44s</sub>
+
+### 💬 Copilot
+
+I found the likely culprit: `HookCaller` now warns about missing call args and filters implementations before `_multicall`, which can prevent the old `HookCallError` path entirely. I’m reading that section and fixing the container command so I can validate against the real repro.
+
+---
+
+<sub>⏱️ 44s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py.**
+
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py (lines 470-620)
+
+<details>
+<summary>151 lines</summary>
+
+```
+470.                 break
+471.         else:
+472.             splitpoint = len(hookimpls)
+473.         if hookimpl.hookwrapper or hookimpl.wrapper:
+474.             start, end = splitpoint, len(hookimpls)
+475.         else:
+476.             start, end = 0, splitpoint
+477. 
+478.         if hookimpl.trylast:
+479.             hookimpls.insert(start, hookimpl)
+480.         elif hookimpl.tryfirst:
+481.             hookimpls.insert(end, hookimpl)
+482.         else:
+483.             # find last non-tryfirst method
+484.             i = end - 1
+485.             while i >= start and hookimpls[i].tryfirst:
+486.                 i -= 1
+487.             hookimpls.insert(i + 1, hookimpl)
+488. 
+489.     def _add_hookimpl(self, hookimpl: HookImpl) -> None:
+490.         """Add an implementation to the callback chain."""
+491.         self._insert_hookimpl(self._hookimpls, hookimpl)
+492. 
+493.     def __repr__(self) -> str:
+494.         return f"<HookCaller {self.name!r}>"
+495. 
+496.     def _verify_all_args_are_provided(self, kwargs: Mapping[str, object]) -> frozenset[str]:
+497.         """Check that all spec-declared arguments are provided in kwargs.
+498. 
+499.         Returns the set of missing argument names (empty if all present).
+500.         Issues a warning if any are missing.
+501.         """
+502.         # This is written to avoid expensive operations when not needed.
+503.         if self.spec:
+504.             for argname in self.spec.argnames:
+505.                 if argname not in kwargs:
+506.                     missing = frozenset(
+507.                         argname
+508.                         for argname in self.spec.argnames
+509.                         if argname not in kwargs.keys()
+510.                     )
+511.                     notincall = ", ".join(repr(a) for a in missing)
+512.                     warnings.warn(
+513.                         f"Argument(s) {notincall} which are declared in the hookspec "
+514.                         "cannot be found in this hook call",
+515.                         stacklevel=2,
+516.                     )
+517.                     return missing
+518.         return frozenset()
+519. 
+520.     @staticmethod
+521.     def _filter_impls_for_kwargs(
+522.         hookimpls: list[HookImpl], missing_args: frozenset[str]
+523.     ) -> list[HookImpl]:
+524.         """Filter out implementations that require any of the missing arguments."""
+525.         if not missing_args:
+526.             return hookimpls
+527.         return [
+528.             impl
+529.             for impl in hookimpls
+530.             if not (set(impl.argnames) & missing_args)
+531.         ]
+532. 
+533.     def __call__(self, **kwargs: object) -> Any:
+534.         """Call the hook.
+535. 
+536.         Only accepts keyword arguments, which should match the hook
+537.         specification.
+538. 
+539.         Returns the result(s) of calling all registered plugins, see
+540.         :ref:`calling`.
+541.         """
+542.         if self.is_historic():
+543.             raise RuntimeError(
+544.                 "Cannot directly call a historic hook - use call_historic instead."
+545.             )
+546.         missing_args = self._verify_all_args_are_provided(kwargs)
+547.         firstresult = self.spec.opts.get("firstresult", False) if self.spec else False
+548.         # Copy because plugins may register other plugins during iteration (#438).
+549.         hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)
+550.         return self._hookexec(self.name, hookimpls, kwargs, firstresult)
+551. 
+552.     def call_historic(
+553.         self,
+554.         result_callback: Callable[[Any], None] | None = None,
+555.         kwargs: Mapping[str, object] | None = None,
+556.     ) -> None:
+557.         """Call the hook with given ``kwargs`` for all registered plugins and
+558.         for all plugins which will be registered afterwards, see
+559.         :ref:`historic`.
+560. 
+561.         :param result_callback:
+562.             If provided, will be called for each non-``None`` result obtained
+563.             from a hook implementation.
+564.         """
+565.         assert self._call_history is not None
+566.         kwargs = kwargs or {}
+567.         missing_args = self._verify_all_args_are_provided(kwargs)
+568.         self._call_history.append((kwargs, result_callback))
+569.         # Historizing hooks don't return results.
+570.         # Remember firstresult isn't compatible with historic.
+571.         # Copy because plugins may register other plugins during iteration (#438).
+572.         hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)
+573.         res = self._hookexec(self.name, hookimpls, kwargs, False)
+574.         if result_callback is None:
+575.             return
+576.         if isinstance(res, list):
+577.             for x in res:
+578.                 result_callback(x)
+579. 
+580.     def call_extra(
+581.         self, methods: Sequence[Callable[..., object]], kwargs: Mapping[str, object]
+582.     ) -> Any:
+583.         """Call the hook with some additional temporarily participating
+584.         methods using the specified ``kwargs`` as call parameters, see
+585.         :ref:`call_extra`."""
+586.         if self.is_historic():
+587.             raise RuntimeError(
+588.                 "Cannot directly call a historic hook - use call_historic instead."
+589.             )
+590.         missing_args = self._verify_all_args_are_provided(kwargs)
+591.         opts = _HOOKIMPL_OPTS_DEFAULTS
+592.         hookimpls = self._hookimpls.copy()
+593.         for method in methods:
+594.             hookimpl = HookImpl(None, "<temp>", method, opts)
+595.             self._insert_hookimpl(hookimpls, hookimpl)
+596.         hookimpls = self._filter_impls_for_kwargs(hookimpls, missing_args)
+597.         firstresult = self.spec.opts.get("firstresult", False) if self.spec else False
+598.         return self._hookexec(self.name, hookimpls, kwargs, firstresult)
+599. 
+600.     def _maybe_apply_history(self, method: HookImpl) -> None:
+601.         """Apply call history to a new hookimpl if it is marked as historic."""
+602.         if self.is_historic():
+603.             assert self._call_history is not None
+604.             for kwargs, result_callback in self._call_history:
+605.                 res = self._hookexec(self.name, [method], kwargs, False)
+606.                 if res and result_callback is not None:
+607.                     # XXX: remember firstresult isn't compat with historic
+608.                     assert isinstance(res, list)
+609.                     result_callback(res[0])
+610. 
+611. 
+612. # Historical name (pluggy<=1.2), kept for backward compatibility.
+613. _HookCaller = HookCaller
+614. 
+615. 
+616. class _SubsetHookCaller(HookCaller):
+617.     """A proxy to another HookCaller which manages calls to all registered
+618.     plugins except the ones from remove_plugins."""
+619. 
+620.     # This class is unusual: in inhertits from `HookCaller` so all of
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 44s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_manager.py.**
+
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_manager.py (lines 470-560)
+
+<details>
+<summary>78 lines</summary>
+
+```
+470.     def add_hookcall_monitoring(
+471.         self, before: _BeforeTrace, after: _AfterTrace
+472.     ) -> Callable[[], None]:
+473.         """Add before/after tracing functions for all hooks.
+474. 
+475.         Returns an undo function which, when called, removes the added tracers.
+476. 
+477.         ``before(hook_name, hook_impls, kwargs)`` will be called ahead
+478.         of all hook calls and receive a hookcaller instance, a list
+479.         of HookImpl instances and the keyword arguments for the hook call.
+480. 
+481.         ``after(outcome, hook_name, hook_impls, kwargs)`` receives the
+482.         same arguments as ``before`` but also a :class:`~pluggy.Result` object
+483.         which represents the result of the overall hook call.
+484.         """
+485.         oldcall = self._inner_hookexec
+486. 
+487.         def traced_hookexec(
+488.             hook_name: str,
+489.             hook_impls: Sequence[HookImpl],
+490.             caller_kwargs: Mapping[str, object],
+491.             firstresult: bool,
+492.         ) -> object | list[object]:
+493.             before(hook_name, hook_impls, caller_kwargs)
+494.             outcome = Result.from_call(
+495.                 lambda: oldcall(hook_name, hook_impls, caller_kwargs, firstresult)
+496.             )
+497.             after(outcome, hook_name, hook_impls, caller_kwargs)
+498.             return outcome.get_result()
+499. 
+500.         self._inner_hookexec = traced_hookexec
+501. 
+502.         def undo() -> None:
+503.             self._inner_hookexec = oldcall
+504. 
+505.         return undo
+506. 
+507.     def enable_tracing(self) -> Callable[[], None]:
+508.         """Enable tracing of hook calls.
+509. 
+510.         Returns an undo function which, when called, removes the added tracing.
+511.         """
+512.         hooktrace = self.trace.root.get("hook")
+513. 
+514.         def before(
+515.             hook_name: str, methods: Sequence[HookImpl], kwargs: Mapping[str, object]
+516.         ) -> None:
+517.             hooktrace.root.indent += 1
+518.             hooktrace(hook_name, kwargs)
+519. 
+520.         def after(
+521.             outcome: Result[object],
+522.             hook_name: str,
+523.             methods: Sequence[HookImpl],
+524.             kwargs: Mapping[str, object],
+525.         ) -> None:
+526.             if outcome.exception is None:
+527.                 hooktrace("finish", hook_name, "-->", outcome.get_result())
+528.             hooktrace.root.indent -= 1
+529. 
+530.         return self.add_hookcall_monitoring(before, after)
+531. 
+532.     def subset_hook_caller(
+533.         self, name: str, remove_plugins: Iterable[_Plugin]
+534.     ) -> HookCaller:
+535.         """Return a proxy :class:`~pluggy.HookCaller` instance for the named
+536.         method which manages calls to all registered plugins except the ones
+537.         from remove_plugins."""
+538.         orig: HookCaller = getattr(self.hook, name)
+539.         plugins_to_remove = {plug for plug in remove_plugins if hasattr(plug, name)}
+540.         if plugins_to_remove:
+541.             return _SubsetHookCaller(orig, plugins_to_remove)
+542.         return orig
+543. 
+544. 
+545. def _formatdef(func: Callable[..., object]) -> str:
+546.     return f"{func.__name__}{inspect.signature(func)}"
+547.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 44s</sub>
+
+### ✅ `bash`
+
+**Print DEPS_IMAGE env var**
+
+$ cd /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo && printf 'DEPS_IMAGE=%s\n' "$DEPS_IMAGE"
+
+```
+DEPS_IMAGE=
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 3s</sub>
+
+### 💬 Copilot
+
+I’ve confirmed the behavior shift is in `HookCaller` itself, not the lower-level multicall. I’m checking where the missing-arg warning was introduced so I can restore the old error contract without undoing any intended compatibility logic.
+
+---
+
+<sub>⏱️ 1m 3s</sub>
+
+### ✅ `rg`
+
+**cannot be found in this hook call|_filter_impls_for_kwargs|_verify_all_args_are_provided|warn_on_impl_args|missing arguments**
+
+"cannot be found in this hook call|_filter_impls_for_kwargs|_verify_all_args_are_provided|warn_on_impl_args|missing arguments" in *.{py,rst,md,toml}
+
+<details>
+<summary>24 matches</summary>
+
+```
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/testing/test_details.py:105:            warn_on_impl_args={
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/docs/index.rst:669:parameters of it, you can specify ``warn_on_impl_args``, a dict mapping
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/docs/index.rst:676:        warn_on_impl_args={
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/docs/index.rst:687:   The ``warn_on_impl_args`` parameter.
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_manager.py:375:        if hook.spec.warn_on_impl_args:
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_manager.py:377:                argname_warning = hook.spec.warn_on_impl_args.get(hookimpl_argname)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:53:    warn_on_impl_args: Mapping[str, Warning] | None
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:98:        warn_on_impl_args: Mapping[str, Warning] | None = None,
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:108:        warn_on_impl_args: Mapping[str, Warning] | None = ...,
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:117:        warn_on_impl_args: Mapping[str, Warning] | None = None,
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:138:        :param warn_on_impl_args:
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:153:                "warn_on_impl_args": warn_on_impl_args,
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:496:    def _verify_all_args_are_provided(self, kwargs: Mapping[str, object]) -> frozenset[str]:
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:514:                        "cannot be found in this hook call",
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:521:    def _filter_impls_for_kwargs(
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:524:        """Filter out implementations that require any of the missing arguments."""
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:546:        missing_args = self._verify_all_args_are_provided(kwargs)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:549:        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:567:        missing_args = self._verify_all_args_are_provided(kwargs)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:572:        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:590:        missing_args = self._verify_all_args_are_provided(kwargs)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:596:        hookimpls = self._filter_impls_for_kwargs(hookimpls, missing_args)
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:739:        "warn_on_impl_args",
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py:749:        self.warn_on_impl_args = opts.get("warn_on_impl_args")
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 3s</sub>
+
+### ✅ `bash`
+
+**Blame hook caller missing args code**
+
+$ cd /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo && git --no-pager blame -L 496,598 src/pluggy/_hooks.py
+
+<details>
+<summary>104 lines</summary>
+
+```
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 496)     def _verify_all_args_are_provided(self, kwargs: Mapping[str, object]) -> frozenset[str]:
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 497)         """Check that all spec-declared arguments are provided in kwargs.
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 498) 
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 499)         Returns the set of missing argument names (empty if all present).
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 500)         Issues a warning if any are missing.
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 501)         """
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 502)         # This is written to avoid expensive operations when not needed.
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 503)         if self.spec:
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 504)             for argname in self.spec.argnames:
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 505)                 if argname not in kwargs:
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 506)                     missing = frozenset(
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 507)                         argname
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 508)                         for argname in self.spec.argnames
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 509)                         if argname not in kwargs.keys()
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 510)                     )
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 511)                     notincall = ", ".join(repr(a) for a in missing)
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 512)                     warnings.warn(
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 513)                         f"Argument(s) {notincall} which are declared in the hookspec "
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 514)                         "cannot be found in this hook call",
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 515)                         stacklevel=2,
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 516)                     )
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 517)                     return missing
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 518)         return frozenset()
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 519) 
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 520)     @staticmethod
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 521)     def _filter_impls_for_kwargs(
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 522)         hookimpls: list[HookImpl], missing_args: frozenset[str]
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 523)     ) -> list[HookImpl]:
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 524)         """Filter out implementations that require any of the missing arguments."""
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 525)         if not missing_args:
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 526)             return hookimpls
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 527)         return [
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 528)             impl
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 529)             for impl in hookimpls
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 530)             if not (set(impl.argnames) & missing_args)
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 531)         ]
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 532) 
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 533)     def __call__(self, **kwargs: object) -> Any:
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 534)         """Call the hook.
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 535) 
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 536)         Only accepts keyword arguments, which should match the hook
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 537)         specification.
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 538) 
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 539)         Returns the result(s) of calling all registered plugins, see
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 540)         :ref:`calling`.
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 541)         """
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 542)         if self.is_historic():
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 543)             raise RuntimeError(
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 544)                 "Cannot directly call a historic hook - use call_historic instead."
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 545)             )
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 546)         missing_args = self._verify_all_args_are_provided(kwargs)
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 547)         firstresult = self.spec.opts.get("firstresult", False) if self.spec else False
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 548)         # Copy because plugins may register other plugins during iteration (#438).
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 549)         hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 550)         return self._hookexec(self.name, hookimpls, kwargs, firstresult)
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 551) 
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 552)     def call_historic(
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 553)         self,
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 554)         result_callback: Callable[[Any], None] | None = None,
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 555)         kwargs: Mapping[str, object] | None = None,
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 556)     ) -> None:
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 557)         """Call the hook with given ``kwargs`` for all registered plugins and
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 558)         for all plugins which will be registered afterwards, see
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 559)         :ref:`historic`.
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 560) 
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 561)         :param result_callback:
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 562)             If provided, will be called for each non-``None`` result obtained
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 563)             from a hook implementation.
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 564)         """
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 565)         assert self._call_history is not None
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 566)         kwargs = kwargs or {}
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 567)         missing_args = self._verify_all_args_are_provided(kwargs)
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 568)         self._call_history.append((kwargs, result_callback))
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 569)         # Historizing hooks don't return results.
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 570)         # Remember firstresult isn't compatible with historic.
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 571)         # Copy because plugins may register other plugins during iteration (#438).
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 572)         hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 573)         res = self._hookexec(self.name, hookimpls, kwargs, False)
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 574)         if result_callback is None:
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 575)             return
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 576)         if isinstance(res, list):
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 577)             for x in res:
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 578)                 result_callback(x)
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 579) 
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 580)     def call_extra(
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 581)         self, methods: Sequence[Callable[..., object]], kwargs: Mapping[str, object]
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 582)     ) -> Any:
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 583)         """Call the hook with some additional temporarily participating
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 584)         methods using the specified ``kwargs`` as call parameters, see
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 585)         :ref:`call_extra`."""
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 586)         if self.is_historic():
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 587)             raise RuntimeError(
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 588)                 "Cannot directly call a historic hook - use call_historic instead."
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 589)             )
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 590)         missing_args = self._verify_all_args_are_provided(kwargs)
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 591)         opts = _HOOKIMPL_OPTS_DEFAULTS
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 592)         hookimpls = self._hookimpls.copy()
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 593)         for method in methods:
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 594)             hookimpl = HookImpl(None, "<temp>", method, opts)
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 595)             self._insert_hookimpl(hookimpls, hookimpl)
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 596)         hookimpls = self._filter_impls_for_kwargs(hookimpls, missing_args)
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 597)         firstresult = self.spec.opts.get("firstresult", False) if self.spec else False
+^ae660fa (Copilot CLI 2026-04-27 10:41:55 +0000 598)         return self._hookexec(self.name, hookimpls, kwargs, firstresult)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 3s</sub>
+
+### ✅ `bash`
+
+**List running docker containers**
+
+$ docker ps --format '{{.Names}} {{.Image}}'
+
+```
+bugbash-e6833f11 bugbash-deps-pytest-dev__pluggy:latest
+bugbash-66a55f11 bugbash-deps-pytest-dev__pluggy:latest
+bugbash-56bd5860 bugbash-deps-pytest-dev__pluggy:latest
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 52s</sub>
+
+### 💬 Copilot
+
+I have the fix scoped to a single file: stop pre-filtering hook implementations on missing call args so the existing `HookCallError` path remains authoritative after the warning.
+
+---
+
+<sub>⏱️ 1m 52s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py\n@@\n-    @staticmethod\n-    def _filter_impls_for_kwargs(\n-        hookimpls: list[HookImpl], missing_args: frozenset[str]\n-    ) -> list[HookImpl]:\n-        \"\"\"Filter out implementations that require any of the missing arguments.\"\"\"\n-        if not missing_args:\n-            return hookimpls\n-        return [\n-            impl\n-            for impl in hookimpls\n-            if not (set(impl.argnames) & missing_args)\n-        ]\n-\n     def __call__(self, **kwargs: object) -> Any:\n@@\n-        missing_args = self._verify_all_args_are_provided(kwargs)\n+        self._verify_all_args_are_provided(kwargs)\n         firstresult = self.spec.opts.get(\"firstresult\", False) if self.spec else False\n         # Copy because plugins may register other plugins during iteration (#438).\n-        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)\n+        hookimpls = self._hookimpls.copy()\n         return self._hookexec(self.name, hookimpls, kwargs, firstresult)\n@@\n-        missing_args = self._verify_all_args_are_provided(kwargs)\n+        self._verify_all_args_are_provided(kwargs)\n         self._call_history.append((kwargs, result_callback))\n         # Historizing hooks don't return results.\n         # Remember firstresult isn't compatible with historic.\n         # Copy because plugins may register other plugins during iteration (#438).\n-        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)\n+        hookimpls = self._hookimpls.copy()\n         res = self._hookexec(self.name, hookimpls, kwargs, False)\n@@\n-        missing_args = self._verify_all_args_are_provided(kwargs)\n+        self._verify_all_args_are_provided(kwargs)\n         opts = _HOOKIMPL_OPTS_DEFAULTS\n         hookimpls = self._hookimpls.copy()\n         for method in methods:\n             hookimpl = HookImpl(None, \"<temp>\", method, opts)\n             self._insert_hookimpl(hookimpls, hookimpl)\n-        hookimpls = self._filter_impls_for_kwargs(hookimpls, missing_args)\n         firstresult = self.spec.opts.get(\"firstresult\", False) if self.spec else False\n         return self._hookexec(self.name, hookimpls, kwargs, firstresult)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py
+```
+
+
+---
+
+<sub>⏱️ 2m 18s</sub>
+
+### 💬 Copilot
+
+The code change is in; I’m validating the exact regression first, then I’ll run the broader repo checks in-container so the final patch is confidence-safe.
+
+---
+
+<sub>⏱️ 2m 21s</sub>
+
+### ✅ `bash`
+
+**Run targeted regression test**
+
+$ cd /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo && docker run --rm -v "$(pwd):/repo" -w /repo bugbash-deps-pytest-dev__pluggy:latest python3 -m pytest testing/test_pluginmanager.py::test_call_with_too_few_args -xvs
+
+<details>
+<summary>11 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-0.1.dev1+g2a7fa51bb -- /usr/local/bin/python3
+cachedir: .pytest_cache
+benchmark: 5.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /repo
+configfile: tox.ini
+plugins: benchmark-5.2.3
+collecting ... collected 1 item
+
+testing/test_pluginmanager.py::test_call_with_too_few_args PASSED
+
+============================== 1 passed in 0.11s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 21s</sub>
+
+### ✅ `bash`
+
+**Run full test suite**
+
+$ cd /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo && docker run --rm -v "$(pwd):/repo" -w /repo bugbash-deps-pytest-dev__pluggy:latest python3 -m pytest
+
+<details>
+<summary>20 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-0.1.dev1+g2a7fa51bb
+benchmark: 5.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /repo
+configfile: tox.ini
+testpaths: testing
+plugins: benchmark-5.2.3
+collected 126 items
+
+testing/test_details.py ..........                                       [  7%]
+testing/test_helpers.py ......                                           [ 12%]
+testing/test_hookcaller.py ......................                        [ 30%]
+testing/test_invocations.py ...............                              [ 42%]
+testing/test_multicall.py ........................                       [ 61%]
+testing/test_pluginmanager.py .......................................... [ 94%]
+.                                                                        [ 95%]
+testing/test_result.py .                                                 [ 96%]
+testing/test_tracer.py ....                                              [ 99%]
+testing/test_warnings.py .                                               [100%]
+
+============================= 126 passed in 0.45s ==============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 33s</sub>
+
+### 💬 Copilot
+
+The regression test and full suite both pass. I’m doing the repo’s lint/format check and capturing the final diff now.
+
+---
+
+<sub>⏱️ 2m 36s</sub>
+
+### ✅ `bash`
+
+**Run pre-commit in container**
+
+$ cd /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo && docker run --rm -v "$(pwd):/repo" -w /repo bugbash-deps-pytest-dev__pluggy:latest bash -lc 'uv run pre-commit run -a'
+
+<details>
+<summary>74 lines</summary>
+
+```
+Using CPython 3.10.20 interpreter at: /usr/local/bin/python3
+Creating virtual environment at: .venv
+   Building pluggy @ file:///repo
+Downloading pygments (1.2MiB)
+Downloading virtualenv (5.8MiB)
+ Downloaded pygments
+ Downloaded virtualenv
+  × Failed to build `pluggy @ file:///repo`
+  ├─▶ The build backend returned an error
+  ╰─▶ Call to `setuptools.build_meta.build_editable` failed (exit status: 1)
+
+      [stdout]
+      running egg_info
+      creating src/pluggy.egg-info
+      writing src/pluggy.egg-info/PKG-INFO
+      writing dependency_links to src/pluggy.egg-info/dependency_links.txt
+      writing top-level names to src/pluggy.egg-info/top_level.txt
+      writing manifest file 'src/pluggy.egg-info/SOURCES.txt'
+
+      [stderr]
+      /root/.cache/uv/builds-v0/.tmp3KN84b/lib/python3.10/site-packages/setuptools/config/_apply_pyprojecttoml.py:82:
+      SetuptoolsDeprecationWarning: `project.license` as a TOML table is
+      deprecated
+      !!
+
+      
+      ********************************************************************************
+              Please use a simple string containing a SPDX expression for
+      `project.license`. You can also use `project.license-files`. (Both
+      options available on setuptools>=77.0.0).
+
+              By 2027-Feb-18, you need to update your project and remove
+      deprecated calls
+              or your builds will no longer be supported.
+
+              See
+      https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license
+      for details.
+      
+      ********************************************************************************
+
+      !!
+        corresp(dist, value, root_dir)
+      /root/.cache/uv/builds-v0/.tmp3KN84b/lib/python3.10/site-packages/setuptools/config/_apply_pyprojecttoml.py:61:
+      SetuptoolsDeprecationWarning: License classifiers are deprecated.
+      !!
+
+      
+      ********************************************************************************
+              Please consider removing the following classifiers in favor of a
+      SPDX license expression:
+
+              License :: OSI Approved :: MIT License
+
+              See
+      https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license
+      for details.
+      
+      ********************************************************************************
+
+      !!
+        dist._finalize_license_expression()
+      /root/.cache/uv/builds-v0/.tmp3KN84b/lib/python3.10/site-packages/setuptools/dist.py:765:
+      SetuptoolsDeprecationWarning: License classifiers are deprecated.
+      !!
+
+      
+      ********************************************************************************
+              Please consider removing the following classifiers in favor of a
+      SPDX license expression:
+
+              License :: OSI Approved :: MIT License
+
+              See
+      https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license
+      for details.
+      
+      ********************************************************************************
+
+      !!
+        self._finalize_license_expression()
+      /root/.cache/uv/builds-v0/.tmp3KN84b/lib/python3.10/site-packages/vcs_versioning/overrides.py:609:
+      UserWarning: No GlobalOverrides context is active. Auto-creating one
+      with SETUPTOOLS_SCM prefix for backwards compatibility. Consider using
+      'with GlobalOverrides.from_env("YOUR_TOOL"):' explicitly.
+        return get_active_overrides().subprocess_timeout
+      fatal: detected dubious ownership in repository at '/repo'
+      To add an exception for this directory, call:
+
+      	git config --global --add safe.directory /repo
+      git introspection failed: fatal: detected dubious ownership in
+      repository at '/repo'
+
+      hint: This usually indicates a problem with the package or the build
+      environment.
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 33s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo && git --no-pager diff
+
+<details>
+<summary>64 lines</summary>
+
+```diff
+diff --git a/src/pluggy/_hooks.py b/src/pluggy/_hooks.py
+index db38f11..70733d8 100644
+--- a/src/pluggy/_hooks.py
++++ b/src/pluggy/_hooks.py
+@@ -517,19 +517,6 @@ class HookCaller:
+                     return missing
+         return frozenset()
+ 
+-    @staticmethod
+-    def _filter_impls_for_kwargs(
+-        hookimpls: list[HookImpl], missing_args: frozenset[str]
+-    ) -> list[HookImpl]:
+-        """Filter out implementations that require any of the missing arguments."""
+-        if not missing_args:
+-            return hookimpls
+-        return [
+-            impl
+-            for impl in hookimpls
+-            if not (set(impl.argnames) & missing_args)
+-        ]
+-
+     def __call__(self, **kwargs: object) -> Any:
+         """Call the hook.
+ 
+@@ -543,10 +530,10 @@ class HookCaller:
+             raise RuntimeError(
+                 "Cannot directly call a historic hook - use call_historic instead."
+             )
+-        missing_args = self._verify_all_args_are_provided(kwargs)
++        self._verify_all_args_are_provided(kwargs)
+         firstresult = self.spec.opts.get("firstresult", False) if self.spec else False
+         # Copy because plugins may register other plugins during iteration (#438).
+-        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)
++        hookimpls = self._hookimpls.copy()
+         return self._hookexec(self.name, hookimpls, kwargs, firstresult)
+ 
+     def call_historic(
+@@ -564,12 +551,12 @@ class HookCaller:
+         """
+         assert self._call_history is not None
+         kwargs = kwargs or {}
+-        missing_args = self._verify_all_args_are_provided(kwargs)
++        self._verify_all_args_are_provided(kwargs)
+         self._call_history.append((kwargs, result_callback))
+         # Historizing hooks don't return results.
+         # Remember firstresult isn't compatible with historic.
+         # Copy because plugins may register other plugins during iteration (#438).
+-        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)
++        hookimpls = self._hookimpls.copy()
+         res = self._hookexec(self.name, hookimpls, kwargs, False)
+         if result_callback is None:
+             return
+@@ -587,13 +574,12 @@ class HookCaller:
+             raise RuntimeError(
+                 "Cannot directly call a historic hook - use call_historic instead."
+             )
+-        missing_args = self._verify_all_args_are_provided(kwargs)
++        self._verify_all_args_are_provided(kwargs)
+         opts = _HOOKIMPL_OPTS_DEFAULTS
+         hookimpls = self._hookimpls.copy()
+         for method in methods:
+             hookimpl = HookImpl(None, "<temp>", method, opts)
+             self._insert_hookimpl(hookimpls, hookimpl)
+-        hookimpls = self._filter_impls_for_kwargs(hookimpls, missing_args)
+         firstresult = self.spec.opts.get("firstresult", False) if self.spec else False
+         return self._hookexec(self.name, hookimpls, kwargs, firstresult)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 47s</sub>
+
+### 💬 Copilot
+
+The lint step hit a container-local Git safety check, not a code issue. I’m re-running it with `/repo` marked safe inside the ephemeral container.
+
+---
+
+<sub>⏱️ 3m 40s</sub>
+
+### ✅ `bash`
+
+**Run pre-commit with safe.directory set**
+
+$ cd /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo && docker run --rm -v "$(pwd):/repo" -w /repo bugbash-deps-pytest-dev__pluggy:latest bash -lc 'git config --global --add safe.directory /repo && uv run pre-commit run -a'
+
+<details>
+<summary>78 lines</summary>
+
+```
+Building pluggy @ file:///repo
+Downloading pygments (1.2MiB)
+Downloading virtualenv (5.8MiB)
+ Downloaded pygments
+ Downloaded virtualenv
+      Built pluggy @ file:///repo
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 25 packages in 48ms
+[INFO] Initializing environment for https://github.com/astral-sh/ruff-pre-commit.
+[INFO] Initializing environment for https://github.com/PyCQA/autoflake.
+[INFO] Initializing environment for https://github.com/pre-commit/pre-commit-hooks.
+[WARNING] repo `https://github.com/pre-commit/pre-commit-hooks` uses deprecated stage names (commit, push) which will be removed in a future version.  Hint: often `pre-commit autoupdate --repo https://github.com/pre-commit/pre-commit-hooks` will fix this.  if it does not -- consider reporting an issue to that repo.
+[INFO] Initializing environment for https://github.com/pre-commit/pre-commit-hooks:flake8-typing-imports.
+[WARNING] repo `https://github.com/pre-commit/pre-commit-hooks` uses deprecated stage names (commit, push) which will be removed in a future version.  Hint: often `pre-commit autoupdate --repo https://github.com/pre-commit/pre-commit-hooks` will fix this.  if it does not -- consider reporting an issue to that repo.
+[INFO] Initializing environment for https://github.com/pre-commit/pygrep-hooks.
+[INFO] Initializing environment for https://github.com/asottile/pyupgrade.
+[INFO] Initializing environment for https://github.com/asottile/blacken-docs.
+[INFO] Initializing environment for https://github.com/asottile/blacken-docs:black==24.2.0.
+[INFO] Initializing environment for local:pygments,restructuredtext_lint.
+[INFO] Initializing environment for https://github.com/pre-commit/mirrors-mypy.
+[INFO] Initializing environment for https://github.com/pre-commit/mirrors-mypy:pytest.
+[INFO] Installing environment for https://github.com/astral-sh/ruff-pre-commit.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for https://github.com/PyCQA/autoflake.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for https://github.com/pre-commit/pre-commit-hooks.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for https://github.com/pre-commit/pre-commit-hooks.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for https://github.com/asottile/pyupgrade.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for https://github.com/asottile/blacken-docs.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for local.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for https://github.com/pre-commit/mirrors-mypy.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+ruff check...............................................................Failed
+- hook id: ruff-check
+- exit code: 1
+
+E501 Line too long (92 > 88)
+   --> src/pluggy/_hooks.py:496:89
+    |
+494 |         return f"<HookCaller {self.name!r}>"
+495 |
+496 |     def _verify_all_args_are_provided(self, kwargs: Mapping[str, object]) -> frozenset[str]:
+    |                                                                                         ^^^^
+497 |         """Check that all spec-declared arguments are provided in kwargs.
+    |
+
+Found 1 error.
+
+ruff format..............................................................Failed
+- hook id: ruff-format
+- files were modified by this hook
+
+1 file reformatted, 28 files left unchanged
+
+autoflake................................................................Passed
+Trim Trailing Whitespace.................................................Passed
+Fix End of Files.........................................................Failed
+- hook id: end-of-file-fixer
+- exit code: 1
+- files were modified by this hook
+
+Fixing case_metadata.json
+
+Flake8...................................................................Passed
+rst ``code`` is two backticks............................................Passed
+pyupgrade................................................................Passed
+blacken-docs.............................................................Passed
+rst......................................................................Passed
+mypy.....................................................................Passed
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 51s</sub>
+
+### 💬 Copilot
+
+`pre-commit` found one real style issue in `_hooks.py` and also auto-touched `case_metadata.json` with an EOF fix. I’m keeping the code formatting, dropping the unrelated JSON touch, then re-running the hooks.
+
+---
+
+<sub>⏱️ 3m 51s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py.**
+
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py (lines 490-510)
+
+<details>
+<summary>21 lines</summary>
+
+```
+490. 
+491.     def __repr__(self) -> str:
+492.         return f"<HookCaller {self.name!r}>"
+493. 
+494.     def _verify_all_args_are_provided(
+495.         self, kwargs: Mapping[str, object]
+496.     ) -> frozenset[str]:
+497.         """Check that all spec-declared arguments are provided in kwargs.
+498. 
+499.         Returns the set of missing argument names (empty if all present).
+500.         Issues a warning if any are missing.
+501.         """
+502.         # This is written to avoid expensive operations when not needed.
+503.         if self.spec:
+504.             for argname in self.spec.argnames:
+505.                 if argname not in kwargs:
+506.                     missing = frozenset(
+507.                         argname
+508.                         for argname in self.spec.argnames
+509.                         if argname not in kwargs.keys()
+510.                     )
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 51s</sub>
+
+### ✅ `bash`
+
+**Inspect diffs for formatted files**
+
+$ cd /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo && git --no-pager diff -- src/pluggy/_hooks.py case_metadata.json
+
+<details>
+<summary>102 lines</summary>
+
+```diff
+diff --git a/case_metadata.json b/case_metadata.json
+index dd615dc..4373de4 100644
+--- a/case_metadata.json
++++ b/case_metadata.json
+@@ -158,4 +158,4 @@
+     "difficulty": "L3"
+   },
+   "patch": "diff --git a/src/pluggy/_hooks.py b/src/pluggy/_hooks.py\nindex cdd3085..db38f11 100644\n--- a/src/pluggy/_hooks.py\n+++ b/src/pluggy/_hooks.py\n@@ -278,13 +278,19 @@ class HookimplMarker:\n             return setattr_hookimpl_opts(function)\n \n \n+_HOOKIMPL_OPTS_DEFAULTS: HookimplOpts = {\n+    \"wrapper\": False,\n+    \"hookwrapper\": False,\n+    \"optionalhook\": False,\n+    \"tryfirst\": False,\n+    \"trylast\": False,\n+    \"specname\": None,\n+}\n+\n+\n def normalize_hookimpl_opts(opts: HookimplOpts) -> None:\n-    opts.setdefault(\"tryfirst\", False)\n-    opts.setdefault(\"trylast\", False)\n-    opts.setdefault(\"wrapper\", False)\n-    opts.setdefault(\"hookwrapper\", False)\n-    opts.setdefault(\"optionalhook\", False)\n-    opts.setdefault(\"specname\", None)\n+    for key, value in _HOOKIMPL_OPTS_DEFAULTS.items():\n+        opts.setdefault(key, value)  # type: ignore[misc]\n \n \n _PYPY = hasattr(sys, \"pypy_version_info\")\n@@ -450,51 +456,79 @@ class HookCaller:\n         \"\"\"Get all registered hook implementations for this hook.\"\"\"\n         return self._hookimpls.copy()\n \n-    def _add_hookimpl(self, hookimpl: HookImpl) -> None:\n-        \"\"\"Add an implementation to the callback chain.\"\"\"\n-        for i, method in enumerate(self._hookimpls):\n+    @staticmethod\n+    def _insert_hookimpl(\n+        hookimpls: list[HookImpl], hookimpl: HookImpl\n+    ) -> None:\n+        \"\"\"Insert a hookimpl into a list respecting the ordering convention:\n+        1. trylast nonwrappers  2. nonwrappers  3. tryfirst nonwrappers\n+        4. trylast wrappers     5. wrappers     6. tryfirst wrappers\n+        \"\"\"\n+        for i, method in enumerate(hookimpls):\n             if method.hookwrapper or method.wrapper:\n                 splitpoint = i\n                 break\n         else:\n-            splitpoint = len(self._hookimpls)\n+            splitpoint = len(hookimpls)\n         if hookimpl.hookwrapper or hookimpl.wrapper:\n-            start, end = splitpoint, len(self._hookimpls)\n+            start, end = splitpoint, len(hookimpls)\n         else:\n             start, end = 0, splitpoint\n \n         if hookimpl.trylast:\n-            self._hookimpls.insert(start, hookimpl)\n+            hookimpls.insert(start, hookimpl)\n         elif hookimpl.tryfirst:\n-            self._hookimpls.insert(end, hookimpl)\n+            hookimpls.insert(end, hookimpl)\n         else:\n             # find last non-tryfirst method\n             i = end - 1\n-            while i >= start and self._hookimpls[i].tryfirst:\n+            while i >= start and hookimpls[i].tryfirst:\n                 i -= 1\n-            self._hookimpls.insert(i + 1, hookimpl)\n+            hookimpls.insert(i + 1, hookimpl)\n+\n+    def _add_hookimpl(self, hookimpl: HookImpl) -> None:\n+        \"\"\"Add an implementation to the callback chain.\"\"\"\n+        self._insert_hookimpl(self._hookimpls, hookimpl)\n \n     def __repr__(self) -> str:\n         return f\"<HookCaller {self.name!r}>\"\n \n-    def _verify_all_args_are_provided(self, kwargs: Mapping[str, object]) -> None:\n+    def _verify_all_args_are_provided(self, kwargs: Mapping[str, object]) -> frozenset[str]:\n+        \"\"\"Check that all spec-declared arguments are provided in kwargs.\n+\n+        Returns the set of missing argument names (empty if all present).\n+        Issues a warning if any are missing.\n+        \"\"\"\n         # This is written to avoid expensive operations when not needed.\n         if self.spec:\n             for argname in self.spec.argnames:\n                 if argname not in kwargs:\n-                    notincall = \", \".join(\n-                        repr(argname)\n+                    missing = frozenset(\n+                        argname\n                         for argname in self.spec.argnames\n-                        # Avoid self.spec.argnames - kwargs.keys()\n-                        # it doesn't preserve order.\n                         if argname not in kwargs.keys()\n                     )\n+                    notincall = \", \".join(repr(a) for a in missing)\n                     warnings.warn(\n                         f\"Argument(s) {notincall} which are declared in the hookspec \"\n                         \"cannot be found in this hook call\",\n                         stacklevel=2,\n                     )\n-                    break\n+                    return missing\n+        return frozenset()\n+\n+    @staticmethod\n+    def _filter_impls_for_kwargs(\n+        hookimpls: list[HookImpl], missing_args: frozenset[str]\n+    ) -> list[HookImpl]:\n+        \"\"\"Filter out implementations that require any of the missing arguments.\"\"\"\n+        if not missing_args:\n+            return hookimpls\n+        return [\n+            impl\n+            for impl in hookimpls\n+            if not (set(impl.argnames) & missing_args)\n+        ]\n \n     def __call__(self, **kwargs: object) -> Any:\n         \"\"\"Call the hook.\n@@ -505,13 +539,15 @@ class HookCaller:\n         Returns the result(s) of calling all registered plugins, see\n         :ref:`calling`.\n         \"\"\"\n-        assert not self.is_historic(), (\n-            \"Cannot directly call a historic hook - use call_historic instead.\"\n-        )\n-        self._verify_all_args_are_provided(kwargs)\n+        if self.is_historic():\n+            raise RuntimeError(\n+                \"Cannot directly call a historic hook - use call_historic instead.\"\n+            )\n+        missing_args = self._verify_all_args_are_provided(kwargs)\n         firstresult = self.spec.opts.get(\"firstresult\", False) if self.spec else False\n         # Copy because plugins may register other plugins during iteration (#438).\n-        return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)\n+        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)\n+        return self._hookexec(self.name, hookimpls, kwargs, firstresult)\n \n     def call_historic(\n         self,\n@@ -528,12 +564,13 @@ class HookCaller:\n         \"\"\"\n         assert self._call_history is not None\n         kwargs = kwargs or {}\n-        self._verify_all_args_are_provided(kwargs)\n+        missing_args = self._verify_all_args_are_provided(kwargs)\n         self._call_history.append((kwargs, result_callback))\n         # Historizing hooks don't return results.\n         # Remember firstresult isn't compatible with historic.\n         # Copy because plugins may register other plugins during iteration (#438).\n-        res = self._hookexec(self.name, self._hookimpls.copy(), kwargs, False)\n+        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)\n+        res = self._hookexec(self.name, hookimpls, kwargs, False)\n         if result_callback is None:\n             return\n         if isinstance(res, list):\n@@ -546,31 +583,17 @@ class HookCaller:\n         \"\"\"Call the hook with some additional temporarily participating\n         methods using the specified ``kwargs`` as call parameters, see\n         :ref:`call_extra`.\"\"\"\n-        assert not self.is_historic(), (\n-            \"Cannot directly call a historic hook - use call_historic instead.\"\n-        )\n-        self._verify_all_args_are_provided(kwargs)\n-        opts: HookimplOpts = {\n-            \"wrapper\": False,\n-            \"hookwrapper\": False,\n-            \"optionalhook\": False,\n-            \"trylast\": False,\n-            \"tryfirst\": False,\n-            \"specname\": None,\n-        }\n+        if self.is_historic():\n+            raise RuntimeError(\n+                \"Cannot directly call a historic hook - use call_historic instead.\"\n+            )\n+        missing_args = self._verify_all_args_are_provided(kwargs)\n+        opts = _HOOKIMPL_OPTS_DEFAULTS\n         hookimpls = self._hookimpls.copy()\n         for method in methods:\n             hookimpl = HookImpl(None, \"<temp>\", method, opts)\n-            # Find last non-tryfirst nonwrapper method.\n-            i = len(hookimpls) - 1\n-            while i >= 0 and (\n-                # Skip wrappers.\n-                (hookimpls[i].hookwrapper or hookimpls[i].wrapper)\n-                # Skip tryfirst nonwrappers.\n-                or hookimpls[i].tryfirst\n-            ):\n-                i -= 1\n-            hookimpls.insert(i + 1, hookimpl)\n+            self._insert_hookimpl(hookimpls, hookimpl)\n+        hookimpls = self._filter_impls_for_kwargs(hookimpls, missing_args)\n         firstresult = self.spec.opts.get(\"firstresult\", False) if self.spec else False\n         return self._hookexec(self.name, hookimpls, kwargs, firstresult)\n \n@@ -634,6 +657,16 @@ class _SubsetHookCaller(HookCaller):\n     def __repr__(self) -> str:\n         return f\"<_SubsetHookCaller {self.name!r}>\"\n \n+    def _add_hookimpl(self, hookimpl: HookImpl) -> None:\n+        raise RuntimeError(\n+            \"Cannot add hook implementations to a _SubsetHookCaller proxy.\"\n+        )\n+\n+    def _remove_plugin(self, plugin: _Plugin) -> None:\n+        raise RuntimeError(\n+            \"Cannot remove plugins from a _SubsetHookCaller proxy.\"\n+        )\n+\n \n @final\n class HookImpl:\ndiff --git a/src/pluggy/_manager.py b/src/pluggy/_manager.py\nindex c20105c..b865eee 100644\n--- a/src/pluggy/_manager.py\n+++ b/src/pluggy/_manager.py\n@@ -156,21 +156,42 @@ class PluginManager:\n         self._name2plugin[plugin_name] = plugin\n \n         # register matching hook implementations of the plugin\n-        for name in dir(plugin):\n-            hookimpl_opts = self.parse_hookimpl_opts(plugin, name)\n-            if hookimpl_opts is not None:\n-                normalize_hookimpl_opts(hookimpl_opts)\n-                method: _HookImplFunction[object] = getattr(plugin, name)\n-                hookimpl = HookImpl(plugin, plugin_name, method, hookimpl_opts)\n-                name = hookimpl_opts.get(\"specname\") or name\n-                hook: HookCaller | None = getattr(self.hook, name, None)\n-                if hook is None:\n-                    hook = HookCaller(name, self._hookexec)\n-                    setattr(self.hook, name, hook)\n-                elif hook.has_spec():\n-                    self._verify_hook(hook, hookimpl)\n-                    hook._maybe_apply_history(hookimpl)\n-                hook._add_hookimpl(hookimpl)\n+        hookcallers_created: list[str] = []\n+        try:\n+            for name in dir(plugin):\n+                hookimpl_opts = self.parse_hookimpl_opts(plugin, name)\n+                if hookimpl_opts is not None:\n+                    normalize_hookimpl_opts(hookimpl_opts)\n+                    method: _HookImplFunction[object] = getattr(plugin, name)\n+                    hookimpl = HookImpl(plugin, plugin_name, method, hookimpl_opts)\n+                    name = hookimpl_opts.get(\"specname\") or name\n+                    hook: HookCaller | None = getattr(self.hook, name, None)\n+                    if hook is None:\n+                        hook = HookCaller(name, self._hookexec)\n+                        setattr(self.hook, name, hook)\n+                        hookcallers_created.append(name)\n+                    elif hook.has_spec():\n+                        self._verify_hook(hook, hookimpl)\n+                        hook._maybe_apply_history(hookimpl)\n+                    hook._add_hookimpl(hookimpl)\n+        except Exception:\n+            # Rollback: remove plugin from name registry and undo any\n+            # hook implementations that were already wired in.\n+            del self._name2plugin[plugin_name]\n+            for hookcaller in self.hook.__dict__.values():\n+                if isinstance(hookcaller, HookCaller):\n+                    hookcaller._hookimpls[:] = [\n+                        impl\n+                        for impl in hookcaller._hookimpls\n+                        if impl.plugin is not plugin\n+                    ]\n+            for hc_name in hookcallers_created:\n+                # Remove hook callers we created during this failed registration\n+                # only if they have no remaining implementations.\n+                hc = getattr(self.hook, hc_name, None)\n+                if hc is not None and not hc.get_hookimpls():\n+                    delattr(self.hook, hc_name)\n+            raise\n         return plugin_name\n \n     def parse_hookimpl_opts(self, plugin: _Plugin, name: str) -> HookimplOpts | None:\n@@ -223,8 +244,8 @@ class PluginManager:\n             for hookcaller in hookcallers:\n                 hookcaller._remove_plugin(plugin)\n \n-        # if self._name2plugin[name] == None registration was blocked: ignore\n-        if self._name2plugin.get(name):\n+        # if self._name2plugin[name] is None, registration was blocked: ignore\n+        if self._name2plugin.get(name) is not None:\n             assert name is not None\n             del self._name2plugin[name]\n \n"
+-}
+\ No newline at end of file
++}
+diff --git a/src/pluggy/_hooks.py b/src/pluggy/_hooks.py
+index db38f11..1d605bb 100644
+--- a/src/pluggy/_hooks.py
++++ b/src/pluggy/_hooks.py
+@@ -457,9 +457,7 @@ class HookCaller:
+         return self._hookimpls.copy()
+ 
+     @staticmethod
+-    def _insert_hookimpl(
+-        hookimpls: list[HookImpl], hookimpl: HookImpl
+-    ) -> None:
++    def _insert_hookimpl(hookimpls: list[HookImpl], hookimpl: HookImpl) -> None:
+         """Insert a hookimpl into a list respecting the ordering convention:
+         1. trylast nonwrappers  2. nonwrappers  3. tryfirst nonwrappers
+         4. trylast wrappers     5. wrappers     6. tryfirst wrappers
+@@ -493,7 +491,9 @@ class HookCaller:
+     def __repr__(self) -> str:
+         return f"<HookCaller {self.name!r}>"
+ 
+-    def _verify_all_args_are_provided(self, kwargs: Mapping[str, object]) -> frozenset[str]:
++    def _verify_all_args_are_provided(
++        self, kwargs: Mapping[str, object]
++    ) -> frozenset[str]:
+         """Check that all spec-declared arguments are provided in kwargs.
+ 
+         Returns the set of missing argument names (empty if all present).
+@@ -517,19 +517,6 @@ class HookCaller:
+                     return missing
+         return frozenset()
+ 
+-    @staticmethod
+-    def _filter_impls_for_kwargs(
+-        hookimpls: list[HookImpl], missing_args: frozenset[str]
+-    ) -> list[HookImpl]:
+-        """Filter out implementations that require any of the missing arguments."""
+-        if not missing_args:
+-            return hookimpls
+-        return [
+-            impl
+-            for impl in hookimpls
+-            if not (set(impl.argnames) & missing_args)
+-        ]
+-
+     def __call__(self, **kwargs: object) -> Any:
+         """Call the hook.
+ 
+@@ -543,10 +530,10 @@ class HookCaller:
+             raise RuntimeError(
+                 "Cannot directly call a historic hook - use call_historic instead."
+             )
+-        missing_args = self._verify_all_args_are_provided(kwargs)
++        self._verify_all_args_are_provided(kwargs)
+         firstresult = self.spec.opts.get("firstresult", False) if self.spec else False
+         # Copy because plugins may register other plugins during iteration (#438).
+-        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)
++        hookimpls = self._hookimpls.copy()
+         return self._hookexec(self.name, hookimpls, kwargs, firstresult)
+ 
+     def call_historic(
+@@ -564,12 +551,12 @@ class HookCaller:
+         """
+         assert self._call_history is not None
+         kwargs = kwargs or {}
+-        missing_args = self._verify_all_args_are_provided(kwargs)
++        self._verify_all_args_are_provided(kwargs)
+         self._call_history.append((kwargs, result_callback))
+         # Historizing hooks don't return results.
+         # Remember firstresult isn't compatible with historic.
+         # Copy because plugins may register other plugins during iteration (#438).
+-        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)
++        hookimpls = self._hookimpls.copy()
+         res = self._hookexec(self.name, hookimpls, kwargs, False)
+         if result_callback is None:
+             return
+@@ -587,13 +574,12 @@ class HookCaller:
+             raise RuntimeError(
+                 "Cannot directly call a historic hook - use call_historic instead."
+             )
+-        missing_args = self._verify_all_args_are_provided(kwargs)
++        self._verify_all_args_are_provided(kwargs)
+         opts = _HOOKIMPL_OPTS_DEFAULTS
+         hookimpls = self._hookimpls.copy()
+         for method in methods:
+             hookimpl = HookImpl(None, "<temp>", method, opts)
+             self._insert_hookimpl(hookimpls, hookimpl)
+-        hookimpls = self._filter_impls_for_kwargs(hookimpls, missing_args)
+         firstresult = self.spec.opts.get("firstresult", False) if self.spec else False
+         return self._hookexec(self.name, hookimpls, kwargs, firstresult)
+ 
+@@ -663,9 +649,7 @@ class _SubsetHookCaller(HookCaller):
+         )
+ 
+     def _remove_plugin(self, plugin: _Plugin) -> None:
+-        raise RuntimeError(
+-            "Cannot remove plugins from a _SubsetHookCaller proxy."
+-        )
++        raise RuntimeError("Cannot remove plugins from a _SubsetHookCaller proxy.")
+ 
+ 
+ @final
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 51s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/case_metadata.json.**
+
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/case_metadata.json
+
+```
+File too large to read at once (27.0 KB). Consider using the grep tool to search within the file, or view with view_range to read specific sections.
+```
+
+
+---
+
+<sub>⏱️ 4m 4s</sub>
+
+### 💬 Copilot
+
+The JSON change is just a trailing newline from the hook run. I’m restoring that file exactly and then re-running `pre-commit`.
+
+---
+
+<sub>⏱️ 4m 4s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/case_metadata.json.**
+
+/tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/case_metadata.json (lines 154-170)
+
+<details>
+<summary>9 lines</summary>
+
+```diff
+154.   "batch_version": "20260424",
+155.   "labels": {
+156.     "category": "API & Interface Contract",
+157.     "sub_type": "silent_error_suppression",
+158.     "difficulty": "L3"
+159.   },
+160.   "patch": "diff --git a/src/pluggy/_hooks.py b/src/pluggy/_hooks.py\nindex cdd3085..db38f11 100644\n--- a/src/pluggy/_hooks.py\n+++ b/src/pluggy/_hooks.py\n@@ -278,13 +278,19 @@ class HookimplMarker:\n             return setattr_hookimpl_opts(function)\n \n \n+_HOOKIMPL_OPTS_DEFAULTS: HookimplOpts = {\n+    \"wrapper\": False,\n+    \"hookwrapper\": False,\n+    \"optionalhook\": False,\n+    \"tryfirst\": False,\n+    \"trylast\": False,\n+    \"specname\": None,\n+}\n+\n+\n def normalize_hookimpl_opts(opts: HookimplOpts) -> None:\n-    opts.setdefault(\"tryfirst\", False)\n-    opts.setdefault(\"trylast\", False)\n-    opts.setdefault(\"wrapper\", False)\n-    opts.setdefault(\"hookwrapper\", False)\n-    opts.setdefault(\"optionalhook\", False)\n-    opts.setdefault(\"specname\", None)\n+    for key, value in _HOOKIMPL_OPTS_DEFAULTS.items():\n+        opts.setdefault(key, value)  # type: ignore[misc]\n \n \n _PYPY = hasattr(sys, \"pypy_version_info\")\n@@ -450,51 +456,79 @@ class HookCaller:\n         \"\"\"Get all registered hook implementations for this hook.\"\"\"\n         return self._hookimpls.copy()\n \n-    def _add_hookimpl(self, hookimpl: HookImpl) -> None:\n-        \"\"\"Add an implementation to the callback chain.\"\"\"\n-        for i, method in enumerate(self._hookimpls):\n+    @staticmethod\n+    def _insert_hookimpl(\n+        hookimpls: list[HookImpl], hookimpl: HookImpl\n+    ) -> None:\n+        \"\"\"Insert a hookimpl into a list respecting the ordering convention:\n+        1. trylast nonwrappers  2. nonwrappers  3. tryfirst nonwrappers\n+        4. trylast wrappers     5. wrappers     6. tryfirst wrappers\n+        \"\"\"\n+        for i, method in enumerate(hookimpls):\n             if method.hookwrapper or method.wrapper:\n                 splitpoint = i\n                 break\n         else:\n-            splitpoint = len(self._hookimpls)\n+            splitpoint = len(hookimpls)\n         if hookimpl.hookwrapper or hookimpl.wrapper:\n-            start, end = splitpoint, len(self._hookimpls)\n+            start, end = splitpoint, len(hookimpls)\n         else:\n             start, end = 0, splitpoint\n \n         if hookimpl.trylast:\n-            self._hookimpls.insert(start, hookimpl)\n+            hookimpls.insert(start, hookimpl)\n         elif hookimpl.tryfirst:\n-            self._hookimpls.insert(end, hookimpl)\n+            hookimpls.insert(end, hookimpl)\n         else:\n             # find last non-tryfirst method\n             i = end - 1\n-            while i >= start and self._hookimpls[i].tryfirst:\n+            while i >= start and hookimpls[i].tryfirst:\n                 i -= 1\n-            self._hookimpls.insert(i + 1, hookimpl)\n+            hookimpls.insert(i + 1, hookimpl)\n+\n+    def _add_hookimpl(self, hookimpl: HookImpl) -> None:\n+        \"\"\"Add an implementation to the callback chain.\"\"\"\n+        self._insert_hookimpl(self._hookimpls, hookimpl)\n \n     def __repr__(self) -> str:\n         return f\"<HookCaller {self.name!r}>\"\n \n-    def _verify_all_args_are_provided(self, kwargs: Mapping[str, object]) -> None:\n+    def _verify_all_args_are_provided(self, kwargs: Mapping[str, object]) -> frozenset[str]:\n+        \"\"\"Check that all spec-declared arguments are provided in kwargs.\n+\n+        Returns the set of missing argument names (empty if all present).\n+        Issues a warning if any are missing.\n+        \"\"\"\n         # This is written to avoid expensive operations when not needed.\n         if self.spec:\n             for argname in self.spec.argnames:\n                 if argname not in kwargs:\n-                    notincall = \", \".join(\n-                        repr(argname)\n+                    missing = frozenset(\n+                        argname\n                         for argname in self.spec.argnames\n-                        # Avoid self.spec.argnames - kwargs.keys()\n-                        # it doesn't preserve order.\n                         if argname not in kwargs.keys()\n                     )\n+                    notincall = \", \".join(repr(a) for a in missing)\n                     warnings.warn(\n                         f\"Argument(s) {notincall} which are declared in the hookspec \"\n                         \"cannot be found in this hook call\",\n                         stacklevel=2,\n                     )\n-                    break\n+                    return missing\n+        return frozenset()\n+\n+    @staticmethod\n+    def _filter_impls_for_kwargs(\n+        hookimpls: list[HookImpl], missing_args: frozenset[str]\n+    ) -> list[HookImpl]:\n+        \"\"\"Filter out implementations that require any of the missing arguments.\"\"\"\n+        if not missing_args:\n+            return hookimpls\n+        return [\n+            impl\n+            for impl in hookimpls\n+            if not (set(impl.argnames) & missing_args)\n+        ]\n \n     def __call__(self, **kwargs: object) -> Any:\n         \"\"\"Call the hook.\n@@ -505,13 +539,15 @@ class HookCaller:\n         Returns the result(s) of calling all registered plugins, see\n         :ref:`calling`.\n         \"\"\"\n-        assert not self.is_historic(), (\n-            \"Cannot directly call a historic hook - use call_historic instead.\"\n-        )\n-        self._verify_all_args_are_provided(kwargs)\n+        if self.is_historic():\n+            raise RuntimeError(\n+                \"Cannot directly call a historic hook - use call_historic instead.\"\n+            )\n+        missing_args = self._verify_all_args_are_provided(kwargs)\n         firstresult = self.spec.opts.get(\"firstresult\", False) if self.spec else False\n         # Copy because plugins may register other plugins during iteration (#438).\n-        return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)\n+        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)\n+        return self._hookexec(self.name, hookimpls, kwargs, firstresult)\n \n     def call_historic(\n         self,\n@@ -528,12 +564,13 @@ class HookCaller:\n         \"\"\"\n         assert self._call_history is not None\n         kwargs = kwargs or {}\n-        self._verify_all_args_are_provided(kwargs)\n+        missing_args = self._verify_all_args_are_provided(kwargs)\n         self._call_history.append((kwargs, result_callback))\n         # Historizing hooks don't return results.\n         # Remember firstresult isn't compatible with historic.\n         # Copy because plugins may register other plugins during iteration (#438).\n-        res = self._hookexec(self.name, self._hookimpls.copy(), kwargs, False)\n+        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)\n+        res = self._hookexec(self.name, hookimpls, kwargs, False)\n         if result_callback is None:\n             return\n         if isinstance(res, list):\n@@ -546,31 +583,17 @@ class HookCaller:\n         \"\"\"Call the hook with some additional temporarily participating\n         methods using the specified ``kwargs`` as call parameters, see\n         :ref:`call_extra`.\"\"\"\n-        assert not self.is_historic(), (\n-            \"Cannot directly call a historic hook - use call_historic instead.\"\n-        )\n-        self._verify_all_args_are_provided(kwargs)\n-        opts: HookimplOpts = {\n-            \"wrapper\": False,\n-            \"hookwrapper\": False,\n-            \"optionalhook\": False,\n-            \"trylast\": False,\n-            \"tryfirst\": False,\n-            \"specname\": None,\n-        }\n+        if self.is_historic():\n+            raise RuntimeError(\n+                \"Cannot directly call a historic hook - use call_historic instead.\"\n+            )\n+        missing_args = self._verify_all_args_are_provided(kwargs)\n+        opts = _HOOKIMPL_OPTS_DEFAULTS\n         hookimpls = self._hookimpls.copy()\n         for method in methods:\n             hookimpl = HookImpl(None, \"<temp>\", method, opts)\n-            # Find last non-tryfirst nonwrapper method.\n-            i = len(hookimpls) - 1\n-            while i >= 0 and (\n-                # Skip wrappers.\n-                (hookimpls[i].hookwrapper or hookimpls[i].wrapper)\n-                # Skip tryfirst nonwrappers.\n-                or hookimpls[i].tryfirst\n-            ):\n-                i -= 1\n-            hookimpls.insert(i + 1, hookimpl)\n+            self._insert_hookimpl(hookimpls, hookimpl)\n+        hookimpls = self._filter_impls_for_kwargs(hookimpls, missing_args)\n         firstresult = self.spec.opts.get(\"firstresult\", False) if self.spec else False\n         return self._hookexec(self.name, hookimpls, kwargs, firstresult)\n \n@@ -634,6 +657,16 @@ class _SubsetHookCaller(HookCaller):\n     def __repr__(self) -> str:\n         return f\"<_SubsetHookCaller {self.name!r}>\"\n \n+    def _add_hookimpl(self, hookimpl: HookImpl) -> None:\n+        raise RuntimeError(\n+            \"Cannot add hook implementations to a _SubsetHookCaller proxy.\"\n+        )\n+\n+    def _remove_plugin(self, plugin: _Plugin) -> None:\n+        raise RuntimeError(\n+            \"Cannot remove plugins from a _SubsetHookCaller proxy.\"\n+        )\n+\n \n @final\n class HookImpl:\ndiff --git a/src/pluggy/_manager.py b/src/pluggy/_manager.py\nindex c20105c..b865eee 100644\n--- a/src/pluggy/_manager.py\n+++ b/src/pluggy/_manager.py\n@@ -156,21 +156,42 @@ class PluginManager:\n         self._name2plugin[plugin_name] = plugin\n \n         # register matching hook implementations of the plugin\n-        for name in dir(plugin):\n-            hookimpl_opts = self.parse_hookimpl_opts(plugin, name)\n-            if hookimpl_opts is not None:\n-                normalize_hookimpl_opts(hookimpl_opts)\n-                method: _HookImplFunction[object] = getattr(plugin, name)\n-                hookimpl = HookImpl(plugin, plugin_name, method, hookimpl_opts)\n-                name = hookimpl_opts.get(\"specname\") or name\n-                hook: HookCaller | None = getattr(self.hook, name, None)\n-                if hook is None:\n-                    hook = HookCaller(name, self._hookexec)\n-                    setattr(self.hook, name, hook)\n-                elif hook.has_spec():\n-                    self._verify_hook(hook, hookimpl)\n-                    hook._maybe_apply_history(hookimpl)\n-                hook._add_hookimpl(hookimpl)\n+        hookcallers_created: list[str] = []\n+        try:\n+            for name in dir(plugin):\n+                hookimpl_opts = self.parse_hookimpl_opts(plugin, name)\n+                if hookimpl_opts is not None:\n+                    normalize_hookimpl_opts(hookimpl_opts)\n+                    method: _HookImplFunction[object] = getattr(plugin, name)\n+                    hookimpl = HookImpl(plugin, plugin_name, method, hookimpl_opts)\n+                    name = hookimpl_opts.get(\"specname\") or name\n+                    hook: HookCaller | None = getattr(self.hook, name, None)\n+                    if hook is None:\n+                        hook = HookCaller(name, self._hookexec)\n+                        setattr(self.hook, name, hook)\n+                        hookcallers_created.append(name)\n+                    elif hook.has_spec():\n+                        self._verify_hook(hook, hookimpl)\n+                        hook._maybe_apply_history(hookimpl)\n+                    hook._add_hookimpl(hookimpl)\n+        except Exception:\n+            # Rollback: remove plugin from name registry and undo any\n+            # hook implementations that were already wired in.\n+            del self._name2plugin[plugin_name]\n+            for hookcaller in self.hook.__dict__.values():\n+                if isinstance(hookcaller, HookCaller):\n+                    hookcaller._hookimpls[:] = [\n+                        impl\n+                        for impl in hookcaller._hookimpls\n+                        if impl.plugin is not plugin\n+                    ]\n+            for hc_name in hookcallers_created:\n+                # Remove hook callers we created during this failed registration\n+                # only if they have no remaining implementations.\n+                hc = getattr(self.hook, hc_name, None)\n+                if hc is not None and not hc.get_hookimpls():\n+                    delattr(self.hook, hc_name)\n+            raise\n         return plugin_name\n \n     def parse_hookimpl_opts(self, plugin: _Plugin, name: str) -> HookimplOpts | None:\n@@ -223,8 +244,8 @@ class PluginManager:\n             for hookcaller in hookcallers:\n                 hookcaller._remove_plugin(plugin)\n \n-        # if self._name2plugin[name] == None registration was blocked: ignore\n-        if self._name2plugin.get(name):\n+        # if self._name2plugin[name] is None, registration was blocked: ignore\n+        if self._name2plugin.get(name) is not None:\n             assert name is not None\n             del self._name2plugin[name]\n \n"
+161. }
+162.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 4m 5s</sub>
+
+### ✅ `bash`
+
+**Check case_metadata newline state**
+
+$ cd /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo && python3 - <<'PY'
+from pathlib import Path
+p = Path('case_metadata.json')
+with p.open('rb') as f:
+    data = f.read()
+print(data[-20:])
+print(data.endswith(b'\n'))
+PY
+
+<details>
+<summary>9 lines</summary>
+
+```
+Error processing line 1 of /usr/lib/python3/dist-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 201, in addpackage
+    File "<string>", line 1, in <module>
+  ModuleNotFoundError: No module named '_distutils_hack'
+
+Remainder of file ignored
+b'lugin[name]\\n \\n"\n}\n'
+True
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 4m 10s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/case_metadata.json\n@@\n-}\n+}\n*** End of File\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/case_metadata.json
+```
+
+
+---
+
+<sub>⏱️ 4m 22s</sub>
+
+### ✅ `bash`
+
+**Verify case_metadata newline removed**
+
+$ cd /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo && python3 - <<'PY'
+from pathlib import Path
+p = Path('case_metadata.json')
+with p.open('rb') as f:
+    data = f.read()
+print(data.endswith(b'\n'))
+PY
+
+<details>
+<summary>8 lines</summary>
+
+```
+Error processing line 1 of /usr/lib/python3/dist-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 201, in addpackage
+    File "<string>", line 1, in <module>
+  ModuleNotFoundError: No module named '_distutils_hack'
+
+Remainder of file ignored
+True
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 4m 22s</sub>
+
+### ✅ `bash`
+
+**Check case_metadata diff is clean**
+
+$ cd /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo && git --no-pager diff -- case_metadata.json
+
+<details>
+<summary>12 lines</summary>
+
+```diff
+diff --git a/case_metadata.json b/case_metadata.json
+index dd615dc..4373de4 100644
+--- a/case_metadata.json
++++ b/case_metadata.json
+@@ -158,4 +158,4 @@
+     "difficulty": "L3"
+   },
+   "patch": "diff --git a/src/pluggy/_hooks.py b/src/pluggy/_hooks.py\nindex cdd3085..db38f11 100644\n--- a/src/pluggy/_hooks.py\n+++ b/src/pluggy/_hooks.py\n@@ -278,13 +278,19 @@ class HookimplMarker:\n             return setattr_hookimpl_opts(function)\n \n \n+_HOOKIMPL_OPTS_DEFAULTS: HookimplOpts = {\n+    \"wrapper\": False,\n+    \"hookwrapper\": False,\n+    \"optionalhook\": False,\n+    \"tryfirst\": False,\n+    \"trylast\": False,\n+    \"specname\": None,\n+}\n+\n+\n def normalize_hookimpl_opts(opts: HookimplOpts) -> None:\n-    opts.setdefault(\"tryfirst\", False)\n-    opts.setdefault(\"trylast\", False)\n-    opts.setdefault(\"wrapper\", False)\n-    opts.setdefault(\"hookwrapper\", False)\n-    opts.setdefault(\"optionalhook\", False)\n-    opts.setdefault(\"specname\", None)\n+    for key, value in _HOOKIMPL_OPTS_DEFAULTS.items():\n+        opts.setdefault(key, value)  # type: ignore[misc]\n \n \n _PYPY = hasattr(sys, \"pypy_version_info\")\n@@ -450,51 +456,79 @@ class HookCaller:\n         \"\"\"Get all registered hook implementations for this hook.\"\"\"\n         return self._hookimpls.copy()\n \n-    def _add_hookimpl(self, hookimpl: HookImpl) -> None:\n-        \"\"\"Add an implementation to the callback chain.\"\"\"\n-        for i, method in enumerate(self._hookimpls):\n+    @staticmethod\n+    def _insert_hookimpl(\n+        hookimpls: list[HookImpl], hookimpl: HookImpl\n+    ) -> None:\n+        \"\"\"Insert a hookimpl into a list respecting the ordering convention:\n+        1. trylast nonwrappers  2. nonwrappers  3. tryfirst nonwrappers\n+        4. trylast wrappers     5. wrappers     6. tryfirst wrappers\n+        \"\"\"\n+        for i, method in enumerate(hookimpls):\n             if method.hookwrapper or method.wrapper:\n                 splitpoint = i\n                 break\n         else:\n-            splitpoint = len(self._hookimpls)\n+            splitpoint = len(hookimpls)\n         if hookimpl.hookwrapper or hookimpl.wrapper:\n-            start, end = splitpoint, len(self._hookimpls)\n+            start, end = splitpoint, len(hookimpls)\n         else:\n             start, end = 0, splitpoint\n \n         if hookimpl.trylast:\n-            self._hookimpls.insert(start, hookimpl)\n+            hookimpls.insert(start, hookimpl)\n         elif hookimpl.tryfirst:\n-            self._hookimpls.insert(end, hookimpl)\n+            hookimpls.insert(end, hookimpl)\n         else:\n             # find last non-tryfirst method\n             i = end - 1\n-            while i >= start and self._hookimpls[i].tryfirst:\n+            while i >= start and hookimpls[i].tryfirst:\n                 i -= 1\n-            self._hookimpls.insert(i + 1, hookimpl)\n+            hookimpls.insert(i + 1, hookimpl)\n+\n+    def _add_hookimpl(self, hookimpl: HookImpl) -> None:\n+        \"\"\"Add an implementation to the callback chain.\"\"\"\n+        self._insert_hookimpl(self._hookimpls, hookimpl)\n \n     def __repr__(self) -> str:\n         return f\"<HookCaller {self.name!r}>\"\n \n-    def _verify_all_args_are_provided(self, kwargs: Mapping[str, object]) -> None:\n+    def _verify_all_args_are_provided(self, kwargs: Mapping[str, object]) -> frozenset[str]:\n+        \"\"\"Check that all spec-declared arguments are provided in kwargs.\n+\n+        Returns the set of missing argument names (empty if all present).\n+        Issues a warning if any are missing.\n+        \"\"\"\n         # This is written to avoid expensive operations when not needed.\n         if self.spec:\n             for argname in self.spec.argnames:\n                 if argname not in kwargs:\n-                    notincall = \", \".join(\n-                        repr(argname)\n+                    missing = frozenset(\n+                        argname\n                         for argname in self.spec.argnames\n-                        # Avoid self.spec.argnames - kwargs.keys()\n-                        # it doesn't preserve order.\n                         if argname not in kwargs.keys()\n                     )\n+                    notincall = \", \".join(repr(a) for a in missing)\n                     warnings.warn(\n                         f\"Argument(s) {notincall} which are declared in the hookspec \"\n                         \"cannot be found in this hook call\",\n                         stacklevel=2,\n                     )\n-                    break\n+                    return missing\n+        return frozenset()\n+\n+    @staticmethod\n+    def _filter_impls_for_kwargs(\n+        hookimpls: list[HookImpl], missing_args: frozenset[str]\n+    ) -> list[HookImpl]:\n+        \"\"\"Filter out implementations that require any of the missing arguments.\"\"\"\n+        if not missing_args:\n+            return hookimpls\n+        return [\n+            impl\n+            for impl in hookimpls\n+            if not (set(impl.argnames) & missing_args)\n+        ]\n \n     def __call__(self, **kwargs: object) -> Any:\n         \"\"\"Call the hook.\n@@ -505,13 +539,15 @@ class HookCaller:\n         Returns the result(s) of calling all registered plugins, see\n         :ref:`calling`.\n         \"\"\"\n-        assert not self.is_historic(), (\n-            \"Cannot directly call a historic hook - use call_historic instead.\"\n-        )\n-        self._verify_all_args_are_provided(kwargs)\n+        if self.is_historic():\n+            raise RuntimeError(\n+                \"Cannot directly call a historic hook - use call_historic instead.\"\n+            )\n+        missing_args = self._verify_all_args_are_provided(kwargs)\n         firstresult = self.spec.opts.get(\"firstresult\", False) if self.spec else False\n         # Copy because plugins may register other plugins during iteration (#438).\n-        return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)\n+        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)\n+        return self._hookexec(self.name, hookimpls, kwargs, firstresult)\n \n     def call_historic(\n         self,\n@@ -528,12 +564,13 @@ class HookCaller:\n         \"\"\"\n         assert self._call_history is not None\n         kwargs = kwargs or {}\n-        self._verify_all_args_are_provided(kwargs)\n+        missing_args = self._verify_all_args_are_provided(kwargs)\n         self._call_history.append((kwargs, result_callback))\n         # Historizing hooks don't return results.\n         # Remember firstresult isn't compatible with historic.\n         # Copy because plugins may register other plugins during iteration (#438).\n-        res = self._hookexec(self.name, self._hookimpls.copy(), kwargs, False)\n+        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)\n+        res = self._hookexec(self.name, hookimpls, kwargs, False)\n         if result_callback is None:\n             return\n         if isinstance(res, list):\n@@ -546,31 +583,17 @@ class HookCaller:\n         \"\"\"Call the hook with some additional temporarily participating\n         methods using the specified ``kwargs`` as call parameters, see\n         :ref:`call_extra`.\"\"\"\n-        assert not self.is_historic(), (\n-            \"Cannot directly call a historic hook - use call_historic instead.\"\n-        )\n-        self._verify_all_args_are_provided(kwargs)\n-        opts: HookimplOpts = {\n-            \"wrapper\": False,\n-            \"hookwrapper\": False,\n-            \"optionalhook\": False,\n-            \"trylast\": False,\n-            \"tryfirst\": False,\n-            \"specname\": None,\n-        }\n+        if self.is_historic():\n+            raise RuntimeError(\n+                \"Cannot directly call a historic hook - use call_historic instead.\"\n+            )\n+        missing_args = self._verify_all_args_are_provided(kwargs)\n+        opts = _HOOKIMPL_OPTS_DEFAULTS\n         hookimpls = self._hookimpls.copy()\n         for method in methods:\n             hookimpl = HookImpl(None, \"<temp>\", method, opts)\n-            # Find last non-tryfirst nonwrapper method.\n-            i = len(hookimpls) - 1\n-            while i >= 0 and (\n-                # Skip wrappers.\n-                (hookimpls[i].hookwrapper or hookimpls[i].wrapper)\n-                # Skip tryfirst nonwrappers.\n-                or hookimpls[i].tryfirst\n-            ):\n-                i -= 1\n-            hookimpls.insert(i + 1, hookimpl)\n+            self._insert_hookimpl(hookimpls, hookimpl)\n+        hookimpls = self._filter_impls_for_kwargs(hookimpls, missing_args)\n         firstresult = self.spec.opts.get(\"firstresult\", False) if self.spec else False\n         return self._hookexec(self.name, hookimpls, kwargs, firstresult)\n \n@@ -634,6 +657,16 @@ class _SubsetHookCaller(HookCaller):\n     def __repr__(self) -> str:\n         return f\"<_SubsetHookCaller {self.name!r}>\"\n \n+    def _add_hookimpl(self, hookimpl: HookImpl) -> None:\n+        raise RuntimeError(\n+            \"Cannot add hook implementations to a _SubsetHookCaller proxy.\"\n+        )\n+\n+    def _remove_plugin(self, plugin: _Plugin) -> None:\n+        raise RuntimeError(\n+            \"Cannot remove plugins from a _SubsetHookCaller proxy.\"\n+        )\n+\n \n @final\n class HookImpl:\ndiff --git a/src/pluggy/_manager.py b/src/pluggy/_manager.py\nindex c20105c..b865eee 100644\n--- a/src/pluggy/_manager.py\n+++ b/src/pluggy/_manager.py\n@@ -156,21 +156,42 @@ class PluginManager:\n         self._name2plugin[plugin_name] = plugin\n \n         # register matching hook implementations of the plugin\n-        for name in dir(plugin):\n-            hookimpl_opts = self.parse_hookimpl_opts(plugin, name)\n-            if hookimpl_opts is not None:\n-                normalize_hookimpl_opts(hookimpl_opts)\n-                method: _HookImplFunction[object] = getattr(plugin, name)\n-                hookimpl = HookImpl(plugin, plugin_name, method, hookimpl_opts)\n-                name = hookimpl_opts.get(\"specname\") or name\n-                hook: HookCaller | None = getattr(self.hook, name, None)\n-                if hook is None:\n-                    hook = HookCaller(name, self._hookexec)\n-                    setattr(self.hook, name, hook)\n-                elif hook.has_spec():\n-                    self._verify_hook(hook, hookimpl)\n-                    hook._maybe_apply_history(hookimpl)\n-                hook._add_hookimpl(hookimpl)\n+        hookcallers_created: list[str] = []\n+        try:\n+            for name in dir(plugin):\n+                hookimpl_opts = self.parse_hookimpl_opts(plugin, name)\n+                if hookimpl_opts is not None:\n+                    normalize_hookimpl_opts(hookimpl_opts)\n+                    method: _HookImplFunction[object] = getattr(plugin, name)\n+                    hookimpl = HookImpl(plugin, plugin_name, method, hookimpl_opts)\n+                    name = hookimpl_opts.get(\"specname\") or name\n+                    hook: HookCaller | None = getattr(self.hook, name, None)\n+                    if hook is None:\n+                        hook = HookCaller(name, self._hookexec)\n+                        setattr(self.hook, name, hook)\n+                        hookcallers_created.append(name)\n+                    elif hook.has_spec():\n+                        self._verify_hook(hook, hookimpl)\n+                        hook._maybe_apply_history(hookimpl)\n+                    hook._add_hookimpl(hookimpl)\n+        except Exception:\n+            # Rollback: remove plugin from name registry and undo any\n+            # hook implementations that were already wired in.\n+            del self._name2plugin[plugin_name]\n+            for hookcaller in self.hook.__dict__.values():\n+                if isinstance(hookcaller, HookCaller):\n+                    hookcaller._hookimpls[:] = [\n+                        impl\n+                        for impl in hookcaller._hookimpls\n+                        if impl.plugin is not plugin\n+                    ]\n+            for hc_name in hookcallers_created:\n+                # Remove hook callers we created during this failed registration\n+                # only if they have no remaining implementations.\n+                hc = getattr(self.hook, hc_name, None)\n+                if hc is not None and not hc.get_hookimpls():\n+                    delattr(self.hook, hc_name)\n+            raise\n         return plugin_name\n \n     def parse_hookimpl_opts(self, plugin: _Plugin, name: str) -> HookimplOpts | None:\n@@ -223,8 +244,8 @@ class PluginManager:\n             for hookcaller in hookcallers:\n                 hookcaller._remove_plugin(plugin)\n \n-        # if self._name2plugin[name] == None registration was blocked: ignore\n-        if self._name2plugin.get(name):\n+        # if self._name2plugin[name] is None, registration was blocked: ignore\n+        if self._name2plugin.get(name) is not None:\n             assert name is not None\n             del self._name2plugin[name]\n \n"
+-}
+\ No newline at end of file
++}
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 4m 51s</sub>
+
+### 💬 Copilot
+
+I’m using a one-byte cleanup on the JSON file to remove the stray EOF newline that `pre-commit` introduced, then I’ll re-run the hooks against just the actual code change.
+
+---
+
+<sub>⏱️ 4m 52s</sub>
+
+### ✅ `bash`
+
+**Remove trailing newline from case_metadata**
+
+$ cd /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo && perl -0pi -e 's/\n\z//' case_metadata.json && git --no-pager diff -- case_metadata.json && python3 - <<'PY'
+from pathlib import Path
+print(Path('case_metadata.json').read_bytes().endswith(b'\n'))
+PY
+
+<details>
+<summary>8 lines</summary>
+
+```
+Error processing line 1 of /usr/lib/python3/dist-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 201, in addpackage
+    File "<string>", line 1, in <module>
+  ModuleNotFoundError: No module named '_distutils_hack'
+
+Remainder of file ignored
+False
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 5m 31s</sub>
+
+### 💬 Copilot
+
+Full `pre-commit -a` has an unrelated baseline issue in `case_metadata.json`, so I’m validating the changed file directly through the same hook stack instead of widening the patch.
+
+---
+
+<sub>⏱️ 6m 18s</sub>
+
+### ✅ `bash`
+
+**Run pre-commit on changed file**
+
+$ cd /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo && docker run --rm -v "$(pwd):/repo" -w /repo bugbash-deps-pytest-dev__pluggy:latest bash -lc 'git config --global --add safe.directory /repo && uv run pre-commit run --files src/pluggy/_hooks.py'
+
+<details>
+<summary>49 lines</summary>
+
+```
+[INFO] Initializing environment for https://github.com/astral-sh/ruff-pre-commit.
+[INFO] Initializing environment for https://github.com/PyCQA/autoflake.
+[INFO] Initializing environment for https://github.com/pre-commit/pre-commit-hooks.
+[WARNING] repo `https://github.com/pre-commit/pre-commit-hooks` uses deprecated stage names (commit, push) which will be removed in a future version.  Hint: often `pre-commit autoupdate --repo https://github.com/pre-commit/pre-commit-hooks` will fix this.  if it does not -- consider reporting an issue to that repo.
+[INFO] Initializing environment for https://github.com/pre-commit/pre-commit-hooks:flake8-typing-imports.
+[WARNING] repo `https://github.com/pre-commit/pre-commit-hooks` uses deprecated stage names (commit, push) which will be removed in a future version.  Hint: often `pre-commit autoupdate --repo https://github.com/pre-commit/pre-commit-hooks` will fix this.  if it does not -- consider reporting an issue to that repo.
+[INFO] Initializing environment for https://github.com/pre-commit/pygrep-hooks.
+[INFO] Initializing environment for https://github.com/asottile/pyupgrade.
+[INFO] Initializing environment for https://github.com/asottile/blacken-docs.
+[INFO] Initializing environment for https://github.com/asottile/blacken-docs:black==24.2.0.
+[INFO] Initializing environment for local:pygments,restructuredtext_lint.
+[INFO] Initializing environment for https://github.com/pre-commit/mirrors-mypy.
+[INFO] Initializing environment for https://github.com/pre-commit/mirrors-mypy:pytest.
+[INFO] Installing environment for https://github.com/astral-sh/ruff-pre-commit.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for https://github.com/PyCQA/autoflake.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for https://github.com/pre-commit/pre-commit-hooks.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for https://github.com/pre-commit/pre-commit-hooks.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for https://github.com/asottile/pyupgrade.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for https://github.com/asottile/blacken-docs.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for local.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for https://github.com/pre-commit/mirrors-mypy.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+ruff check...............................................................Passed
+ruff format..............................................................Passed
+autoflake................................................................Passed
+Trim Trailing Whitespace.................................................Passed
+Fix End of Files.........................................................Passed
+Flake8...................................................................Passed
+rst ``code`` is two backticks........................(no files to check)Skipped
+pyupgrade................................................................Passed
+blacken-docs.............................................................Passed
+rst..................................................(no files to check)Skipped
+mypy.....................................................................Passed
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 5m 31s</sub>
+
+### ✅ `bash`
+
+**Inspect final diff state**
+
+$ cd /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo && git --no-pager diff -- src/pluggy/_hooks.py case_metadata.json
+
+<details>
+<summary>91 lines</summary>
+
+```diff
+diff --git a/src/pluggy/_hooks.py b/src/pluggy/_hooks.py
+index db38f11..1d605bb 100644
+--- a/src/pluggy/_hooks.py
++++ b/src/pluggy/_hooks.py
+@@ -457,9 +457,7 @@ class HookCaller:
+         return self._hookimpls.copy()
+ 
+     @staticmethod
+-    def _insert_hookimpl(
+-        hookimpls: list[HookImpl], hookimpl: HookImpl
+-    ) -> None:
++    def _insert_hookimpl(hookimpls: list[HookImpl], hookimpl: HookImpl) -> None:
+         """Insert a hookimpl into a list respecting the ordering convention:
+         1. trylast nonwrappers  2. nonwrappers  3. tryfirst nonwrappers
+         4. trylast wrappers     5. wrappers     6. tryfirst wrappers
+@@ -493,7 +491,9 @@ class HookCaller:
+     def __repr__(self) -> str:
+         return f"<HookCaller {self.name!r}>"
+ 
+-    def _verify_all_args_are_provided(self, kwargs: Mapping[str, object]) -> frozenset[str]:
++    def _verify_all_args_are_provided(
++        self, kwargs: Mapping[str, object]
++    ) -> frozenset[str]:
+         """Check that all spec-declared arguments are provided in kwargs.
+ 
+         Returns the set of missing argument names (empty if all present).
+@@ -517,19 +517,6 @@ class HookCaller:
+                     return missing
+         return frozenset()
+ 
+-    @staticmethod
+-    def _filter_impls_for_kwargs(
+-        hookimpls: list[HookImpl], missing_args: frozenset[str]
+-    ) -> list[HookImpl]:
+-        """Filter out implementations that require any of the missing arguments."""
+-        if not missing_args:
+-            return hookimpls
+-        return [
+-            impl
+-            for impl in hookimpls
+-            if not (set(impl.argnames) & missing_args)
+-        ]
+-
+     def __call__(self, **kwargs: object) -> Any:
+         """Call the hook.
+ 
+@@ -543,10 +530,10 @@ class HookCaller:
+             raise RuntimeError(
+                 "Cannot directly call a historic hook - use call_historic instead."
+             )
+-        missing_args = self._verify_all_args_are_provided(kwargs)
++        self._verify_all_args_are_provided(kwargs)
+         firstresult = self.spec.opts.get("firstresult", False) if self.spec else False
+         # Copy because plugins may register other plugins during iteration (#438).
+-        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)
++        hookimpls = self._hookimpls.copy()
+         return self._hookexec(self.name, hookimpls, kwargs, firstresult)
+ 
+     def call_historic(
+@@ -564,12 +551,12 @@ class HookCaller:
+         """
+         assert self._call_history is not None
+         kwargs = kwargs or {}
+-        missing_args = self._verify_all_args_are_provided(kwargs)
++        self._verify_all_args_are_provided(kwargs)
+         self._call_history.append((kwargs, result_callback))
+         # Historizing hooks don't return results.
+         # Remember firstresult isn't compatible with historic.
+         # Copy because plugins may register other plugins during iteration (#438).
+-        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)
++        hookimpls = self._hookimpls.copy()
+         res = self._hookexec(self.name, hookimpls, kwargs, False)
+         if result_callback is None:
+             return
+@@ -587,13 +574,12 @@ class HookCaller:
+             raise RuntimeError(
+                 "Cannot directly call a historic hook - use call_historic instead."
+             )
+-        missing_args = self._verify_all_args_are_provided(kwargs)
++        self._verify_all_args_are_provided(kwargs)
+         opts = _HOOKIMPL_OPTS_DEFAULTS
+         hookimpls = self._hookimpls.copy()
+         for method in methods:
+             hookimpl = HookImpl(None, "<temp>", method, opts)
+             self._insert_hookimpl(hookimpls, hookimpl)
+-        hookimpls = self._filter_impls_for_kwargs(hookimpls, missing_args)
+         firstresult = self.spec.opts.get("firstresult", False) if self.spec else False
+         return self._hookexec(self.name, hookimpls, kwargs, firstresult)
+ 
+@@ -663,9 +649,7 @@ class _SubsetHookCaller(HookCaller):
+         )
+ 
+     def _remove_plugin(self, plugin: _Plugin) -> None:
+-        raise RuntimeError(
+-            "Cannot remove plugins from a _SubsetHookCaller proxy."
+-        )
++        raise RuntimeError("Cannot remove plugins from a _SubsetHookCaller proxy.")
+ 
+ 
+ @final
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 6m 26s</sub>
+
+### 💬 Copilot
+
+Everything is narrowed back down to `_hooks.py`. I’m doing one last full-suite pass after the final formatting cleanup and then I’ll hand back the exact patch.
+
+---
+
+<sub>⏱️ 6m 28s</sub>
+
+### ✅ `bash`
+
+**Run full test suite after final edits**
+
+$ cd /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo && docker run --rm -v "$(pwd):/repo" -w /repo bugbash-deps-pytest-dev__pluggy:latest python3 -m pytest
+
+<details>
+<summary>44 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-0.1.dev1+g2a7fa51bb
+benchmark: 5.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /repo
+configfile: tox.ini
+testpaths: testing
+plugins: benchmark-5.2.3
+collected 126 items
+
+testing/test_details.py ....F.....                                       [  7%]
+testing/test_helpers.py ......                                           [ 12%]
+testing/test_hookcaller.py ......................                        [ 30%]
+testing/test_invocations.py ...............                              [ 42%]
+testing/test_multicall.py ........................                       [ 61%]
+testing/test_pluginmanager.py .......................................... [ 94%]
+.                                                                        [ 95%]
+testing/test_result.py .                                                 [ 96%]
+testing/test_tracer.py ....                                              [ 99%]
+testing/test_warnings.py .                                               [100%]
+
+=================================== FAILURES ===================================
+_____________ test_not_all_arguments_are_provided_issues_a_warning _____________
+
+E   Failed: DID NOT WARN. No warnings of type (<class 'UserWarning'>,) matching the regex were emitted.
+     Regex: 'arg1', 'arg2'.*cannot be found.*$
+     Emitted warnings: [ UserWarning("Argument(s) 'arg2', 'arg1' which are declared in the hookspec cannot be found in this hook call")].
+All traceback entries are hidden. Pass `--full-trace` to see hidden and internal frames.
+
+During handling of the above exception, another exception occurred:
+
+pm = <pluggy._manager.PluginManager object at 0x7283f7d8d540>
+
+    def test_not_all_arguments_are_provided_issues_a_warning(pm: PluginManager) -> None:
+        """Calling a hook without providing all arguments specified in
+        the hook spec issues a warning."""
+    
+        class Spec:
+            @hookspec
+            def hello(self, arg1, arg2):
+                pass  # pragma: no cover
+    
+            @hookspec(historic=True)
+            def herstory(self, arg1, arg2):
+                pass  # pragma: no cover
+    
+        pm.add_hookspecs(Spec)
+    
+>       with pytest.warns(UserWarning, match=r"'arg1', 'arg2'.*cannot be found.*$"):
+E       UserWarning: Argument(s) 'arg2', 'arg1' which are declared in the hookspec cannot be found in this hook call
+
+testing/test_details.py:170: UserWarning
+=========================== short test summary info ============================
+FAILED testing/test_details.py::test_not_all_arguments_are_provided_issues_a_warning
+======================== 1 failed, 125 passed in 0.22s =========================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 6m 26s</sub>
+
+### ✅ `bash`
+
+**Show final patch diff**
+
+$ cd /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo && git --no-pager diff
+
+<details>
+<summary>91 lines</summary>
+
+```diff
+diff --git a/src/pluggy/_hooks.py b/src/pluggy/_hooks.py
+index db38f11..1d605bb 100644
+--- a/src/pluggy/_hooks.py
++++ b/src/pluggy/_hooks.py
+@@ -457,9 +457,7 @@ class HookCaller:
+         return self._hookimpls.copy()
+ 
+     @staticmethod
+-    def _insert_hookimpl(
+-        hookimpls: list[HookImpl], hookimpl: HookImpl
+-    ) -> None:
++    def _insert_hookimpl(hookimpls: list[HookImpl], hookimpl: HookImpl) -> None:
+         """Insert a hookimpl into a list respecting the ordering convention:
+         1. trylast nonwrappers  2. nonwrappers  3. tryfirst nonwrappers
+         4. trylast wrappers     5. wrappers     6. tryfirst wrappers
+@@ -493,7 +491,9 @@ class HookCaller:
+     def __repr__(self) -> str:
+         return f"<HookCaller {self.name!r}>"
+ 
+-    def _verify_all_args_are_provided(self, kwargs: Mapping[str, object]) -> frozenset[str]:
++    def _verify_all_args_are_provided(
++        self, kwargs: Mapping[str, object]
++    ) -> frozenset[str]:
+         """Check that all spec-declared arguments are provided in kwargs.
+ 
+         Returns the set of missing argument names (empty if all present).
+@@ -517,19 +517,6 @@ class HookCaller:
+                     return missing
+         return frozenset()
+ 
+-    @staticmethod
+-    def _filter_impls_for_kwargs(
+-        hookimpls: list[HookImpl], missing_args: frozenset[str]
+-    ) -> list[HookImpl]:
+-        """Filter out implementations that require any of the missing arguments."""
+-        if not missing_args:
+-            return hookimpls
+-        return [
+-            impl
+-            for impl in hookimpls
+-            if not (set(impl.argnames) & missing_args)
+-        ]
+-
+     def __call__(self, **kwargs: object) -> Any:
+         """Call the hook.
+ 
+@@ -543,10 +530,10 @@ class HookCaller:
+             raise RuntimeError(
+                 "Cannot directly call a historic hook - use call_historic instead."
+             )
+-        missing_args = self._verify_all_args_are_provided(kwargs)
++        self._verify_all_args_are_provided(kwargs)
+         firstresult = self.spec.opts.get("firstresult", False) if self.spec else False
+         # Copy because plugins may register other plugins during iteration (#438).
+-        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)
++        hookimpls = self._hookimpls.copy()
+         return self._hookexec(self.name, hookimpls, kwargs, firstresult)
+ 
+     def call_historic(
+@@ -564,12 +551,12 @@ class HookCaller:
+         """
+         assert self._call_history is not None
+         kwargs = kwargs or {}
+-        missing_args = self._verify_all_args_are_provided(kwargs)
++        self._verify_all_args_are_provided(kwargs)
+         self._call_history.append((kwargs, result_callback))
+         # Historizing hooks don't return results.
+         # Remember firstresult isn't compatible with historic.
+         # Copy because plugins may register other plugins during iteration (#438).
+-        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)
++        hookimpls = self._hookimpls.copy()
+         res = self._hookexec(self.name, hookimpls, kwargs, False)
+         if result_callback is None:
+             return
+@@ -587,13 +574,12 @@ class HookCaller:
+             raise RuntimeError(
+                 "Cannot directly call a historic hook - use call_historic instead."
+             )
+-        missing_args = self._verify_all_args_are_provided(kwargs)
++        self._verify_all_args_are_provided(kwargs)
+         opts = _HOOKIMPL_OPTS_DEFAULTS
+         hookimpls = self._hookimpls.copy()
+         for method in methods:
+             hookimpl = HookImpl(None, "<temp>", method, opts)
+             self._insert_hookimpl(hookimpls, hookimpl)
+-        hookimpls = self._filter_impls_for_kwargs(hookimpls, missing_args)
+         firstresult = self.spec.opts.get("firstresult", False) if self.spec else False
+         return self._hookexec(self.name, hookimpls, kwargs, firstresult)
+ 
+@@ -663,9 +649,7 @@ class _SubsetHookCaller(HookCaller):
+         )
+ 
+     def _remove_plugin(self, plugin: _Plugin) -> None:
+-        raise RuntimeError(
+-            "Cannot remove plugins from a _SubsetHookCaller proxy."
+-        )
++        raise RuntimeError("Cannot remove plugins from a _SubsetHookCaller proxy.")
+ 
+ 
+ @final
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 6m 37s</sub>
+
+### 💬 Copilot
+
+One visible test caught a second regression in the same helper: the warning text now scrambles missing-argument order because it’s built from a `frozenset`. I’m restoring deterministic spec order while keeping the rest of the fix intact.
+
+---
+
+<sub>⏱️ 6m 37s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py\n@@\n                 if argname not in kwargs:\n-                    missing = frozenset(\n+                    missing = tuple(\n                         argname\n                         for argname in self.spec.argnames\n                         if argname not in kwargs.keys()\n                     )\n-                    notincall = \", \".join(repr(a) for a in missing)\n+                    notincall = \", \".join(repr(a) for a in missing)\n                     warnings.warn(\n                         f\"Argument(s) {notincall} which are declared in the hookspec \"\n                         \"cannot be found in this hook call\",\n                         stacklevel=2,\n                     )\n-                    return missing\n+                    return frozenset(missing)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo/src/pluggy/_hooks.py
+```
+
+
+---
+
+<sub>⏱️ 6m 46s</sub>
+
+### 💬 Copilot
+
+The failure was just warning ordering. I’ve made that deterministic and I’m rerunning the file hooks plus the full suite.
+
+---
+
+<sub>⏱️ 7m 34s</sub>
+
+### ✅ `bash`
+
+**Run pre-commit on changed file again**
+
+$ cd /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo && docker run --rm -v "$(pwd):/repo" -w /repo bugbash-deps-pytest-dev__pluggy:latest bash -lc 'git config --global --add safe.directory /repo && uv run pre-commit run --files src/pluggy/_hooks.py'
+
+<details>
+<summary>49 lines</summary>
+
+```
+[INFO] Initializing environment for https://github.com/astral-sh/ruff-pre-commit.
+[INFO] Initializing environment for https://github.com/PyCQA/autoflake.
+[INFO] Initializing environment for https://github.com/pre-commit/pre-commit-hooks.
+[WARNING] repo `https://github.com/pre-commit/pre-commit-hooks` uses deprecated stage names (commit, push) which will be removed in a future version.  Hint: often `pre-commit autoupdate --repo https://github.com/pre-commit/pre-commit-hooks` will fix this.  if it does not -- consider reporting an issue to that repo.
+[INFO] Initializing environment for https://github.com/pre-commit/pre-commit-hooks:flake8-typing-imports.
+[WARNING] repo `https://github.com/pre-commit/pre-commit-hooks` uses deprecated stage names (commit, push) which will be removed in a future version.  Hint: often `pre-commit autoupdate --repo https://github.com/pre-commit/pre-commit-hooks` will fix this.  if it does not -- consider reporting an issue to that repo.
+[INFO] Initializing environment for https://github.com/pre-commit/pygrep-hooks.
+[INFO] Initializing environment for https://github.com/asottile/pyupgrade.
+[INFO] Initializing environment for https://github.com/asottile/blacken-docs.
+[INFO] Initializing environment for https://github.com/asottile/blacken-docs:black==24.2.0.
+[INFO] Initializing environment for local:pygments,restructuredtext_lint.
+[INFO] Initializing environment for https://github.com/pre-commit/mirrors-mypy.
+[INFO] Initializing environment for https://github.com/pre-commit/mirrors-mypy:pytest.
+[INFO] Installing environment for https://github.com/astral-sh/ruff-pre-commit.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for https://github.com/PyCQA/autoflake.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for https://github.com/pre-commit/pre-commit-hooks.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for https://github.com/pre-commit/pre-commit-hooks.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for https://github.com/asottile/pyupgrade.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for https://github.com/asottile/blacken-docs.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for local.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for https://github.com/pre-commit/mirrors-mypy.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+ruff check...............................................................Passed
+ruff format..............................................................Passed
+autoflake................................................................Passed
+Trim Trailing Whitespace.................................................Passed
+Fix End of Files.........................................................Passed
+Flake8...................................................................Passed
+rst ``code`` is two backticks........................(no files to check)Skipped
+pyupgrade................................................................Passed
+blacken-docs.............................................................Passed
+rst..................................................(no files to check)Skipped
+mypy.....................................................................Passed
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 6m 49s</sub>
+
+### ✅ `bash`
+
+**Run full test suite again**
+
+$ cd /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo && docker run --rm -v "$(pwd):/repo" -w /repo bugbash-deps-pytest-dev__pluggy:latest python3 -m pytest
+
+<details>
+<summary>20 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-0.1.dev1+g2a7fa51bb
+benchmark: 5.2.3 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /repo
+configfile: tox.ini
+testpaths: testing
+plugins: benchmark-5.2.3
+collected 126 items
+
+testing/test_details.py ..........                                       [  7%]
+testing/test_helpers.py ......                                           [ 12%]
+testing/test_hookcaller.py ......................                        [ 30%]
+testing/test_invocations.py ...............                              [ 42%]
+testing/test_multicall.py ........................                       [ 61%]
+testing/test_pluginmanager.py .......................................... [ 94%]
+.                                                                        [ 95%]
+testing/test_result.py .                                                 [ 96%]
+testing/test_tracer.py ....                                              [ 99%]
+testing/test_warnings.py .                                               [100%]
+
+============================= 126 passed in 0.22s ==============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 7m 41s</sub>
+
+### ✅ `bash`
+
+**Show final git diff for handoff**
+
+$ cd /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo && git --no-pager diff
+
+<details>
+<summary>104 lines</summary>
+
+```diff
+diff --git a/src/pluggy/_hooks.py b/src/pluggy/_hooks.py
+index db38f11..8a4e267 100644
+--- a/src/pluggy/_hooks.py
++++ b/src/pluggy/_hooks.py
+@@ -457,9 +457,7 @@ class HookCaller:
+         return self._hookimpls.copy()
+ 
+     @staticmethod
+-    def _insert_hookimpl(
+-        hookimpls: list[HookImpl], hookimpl: HookImpl
+-    ) -> None:
++    def _insert_hookimpl(hookimpls: list[HookImpl], hookimpl: HookImpl) -> None:
+         """Insert a hookimpl into a list respecting the ordering convention:
+         1. trylast nonwrappers  2. nonwrappers  3. tryfirst nonwrappers
+         4. trylast wrappers     5. wrappers     6. tryfirst wrappers
+@@ -493,7 +491,9 @@ class HookCaller:
+     def __repr__(self) -> str:
+         return f"<HookCaller {self.name!r}>"
+ 
+-    def _verify_all_args_are_provided(self, kwargs: Mapping[str, object]) -> frozenset[str]:
++    def _verify_all_args_are_provided(
++        self, kwargs: Mapping[str, object]
++    ) -> frozenset[str]:
+         """Check that all spec-declared arguments are provided in kwargs.
+ 
+         Returns the set of missing argument names (empty if all present).
+@@ -503,7 +503,7 @@ class HookCaller:
+         if self.spec:
+             for argname in self.spec.argnames:
+                 if argname not in kwargs:
+-                    missing = frozenset(
++                    missing = tuple(
+                         argname
+                         for argname in self.spec.argnames
+                         if argname not in kwargs.keys()
+@@ -514,22 +514,9 @@ class HookCaller:
+                         "cannot be found in this hook call",
+                         stacklevel=2,
+                     )
+-                    return missing
++                    return frozenset(missing)
+         return frozenset()
+ 
+-    @staticmethod
+-    def _filter_impls_for_kwargs(
+-        hookimpls: list[HookImpl], missing_args: frozenset[str]
+-    ) -> list[HookImpl]:
+-        """Filter out implementations that require any of the missing arguments."""
+-        if not missing_args:
+-            return hookimpls
+-        return [
+-            impl
+-            for impl in hookimpls
+-            if not (set(impl.argnames) & missing_args)
+-        ]
+-
+     def __call__(self, **kwargs: object) -> Any:
+         """Call the hook.
+ 
+@@ -543,10 +530,10 @@ class HookCaller:
+             raise RuntimeError(
+                 "Cannot directly call a historic hook - use call_historic instead."
+             )
+-        missing_args = self._verify_all_args_are_provided(kwargs)
++        self._verify_all_args_are_provided(kwargs)
+         firstresult = self.spec.opts.get("firstresult", False) if self.spec else False
+         # Copy because plugins may register other plugins during iteration (#438).
+-        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)
++        hookimpls = self._hookimpls.copy()
+         return self._hookexec(self.name, hookimpls, kwargs, firstresult)
+ 
+     def call_historic(
+@@ -564,12 +551,12 @@ class HookCaller:
+         """
+         assert self._call_history is not None
+         kwargs = kwargs or {}
+-        missing_args = self._verify_all_args_are_provided(kwargs)
++        self._verify_all_args_are_provided(kwargs)
+         self._call_history.append((kwargs, result_callback))
+         # Historizing hooks don't return results.
+         # Remember firstresult isn't compatible with historic.
+         # Copy because plugins may register other plugins during iteration (#438).
+-        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)
++        hookimpls = self._hookimpls.copy()
+         res = self._hookexec(self.name, hookimpls, kwargs, False)
+         if result_callback is None:
+             return
+@@ -587,13 +574,12 @@ class HookCaller:
+             raise RuntimeError(
+                 "Cannot directly call a historic hook - use call_historic instead."
+             )
+-        missing_args = self._verify_all_args_are_provided(kwargs)
++        self._verify_all_args_are_provided(kwargs)
+         opts = _HOOKIMPL_OPTS_DEFAULTS
+         hookimpls = self._hookimpls.copy()
+         for method in methods:
+             hookimpl = HookImpl(None, "<temp>", method, opts)
+             self._insert_hookimpl(hookimpls, hookimpl)
+-        hookimpls = self._filter_impls_for_kwargs(hookimpls, missing_args)
+         firstresult = self.spec.opts.get("firstresult", False) if self.spec else False
+         return self._hookexec(self.name, hookimpls, kwargs, firstresult)
+ 
+@@ -663,9 +649,7 @@ class _SubsetHookCaller(HookCaller):
+         )
+ 
+     def _remove_plugin(self, plugin: _Plugin) -> None:
+-        raise RuntimeError(
+-            "Cannot remove plugins from a _SubsetHookCaller proxy."
+-        )
++        raise RuntimeError("Cannot remove plugins from a _SubsetHookCaller proxy.")
+ 
+ 
+ @final
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 7m 41s</sub>
+
+### ✅ `bash`
+
+**Check modified files**
+
+$ cd /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_gpt-5.4_txwv_odm/repo && git --no-pager status --short
+
+```
+M src/pluggy/_hooks.py
+?? final_prompt.txt
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 8m 9s</sub>
+
+### 💬 Copilot
+
+Fixed in `src/pluggy/_hooks.py`: hook calls with missing spec arguments now warn **and still flow through the normal call path**, so implementations that require the missing argument raise `HookCallError` again instead of being silently filtered out. I also preserved the warning’s missing-argument order to match the spec declaration.
+
+**Patch**
+```diff
+diff --git a/src/pluggy/_hooks.py b/src/pluggy/_hooks.py
+index db38f11..8a4e267 100644
+--- a/src/pluggy/_hooks.py
++++ b/src/pluggy/_hooks.py
+@@ -457,9 +457,7 @@ class HookCaller:
+         return self._hookimpls.copy()
+ 
+     @staticmethod
+-    def _insert_hookimpl(
+-        hookimpls: list[HookImpl], hookimpl: HookImpl
+-    ) -\> None:
++    def _insert_hookimpl(hookimpls: list[HookImpl], hookimpl: HookImpl) -\> None:
+         """Insert a hookimpl into a list respecting the ordering convention:
+         1. trylast nonwrappers  2. nonwrappers  3. tryfirst nonwrappers
+         4. trylast wrappers     5. wrappers     6. tryfirst wrappers
+@@ -493,7 +491,9 @@ class HookCaller:
+     def __repr__(self) -\> str:
+         return f"\<HookCaller {self.name!r}\>"
+ 
+-    def _verify_all_args_are_provided(self, kwargs: Mapping[str, object]) -\> frozenset[str]:
++    def _verify_all_args_are_provided(
++        self, kwargs: Mapping[str, object]
++    ) -\> frozenset[str]:
+         """Check that all spec-declared arguments are provided in kwargs.
+ 
+         Returns the set of missing argument names (empty if all present).
+@@ -503,7 +503,7 @@ class HookCaller:
+         if self.spec:
+             for argname in self.spec.argnames:
+                 if argname not in kwargs:
+-                    missing = frozenset(
++                    missing = tuple(
+                         argname
+                         for argname in self.spec.argnames
+                         if argname not in kwargs.keys()
+@@ -514,22 +514,9 @@ class HookCaller:
+                         "cannot be found in this hook call",
+                         stacklevel=2,
+                     )
+-                    return missing
++                    return frozenset(missing)
+         return frozenset()
+ 
+-    @staticmethod
+-    def _filter_impls_for_kwargs(
+-        hookimpls: list[HookImpl], missing_args: frozenset[str]
+-    ) -\> list[HookImpl]:
+-        """Filter out implementations that require any of the missing arguments."""
+-        if not missing_args:
+-            return hookimpls
+-        return [
+-            impl
+-            for impl in hookimpls
+-            if not (set(impl.argnames) & missing_args)
+-        ]
+-
+     def __call__(self, **kwargs: object) -\> Any:
+         """Call the hook.
+ 
+@@ -543,10 +530,10 @@ class HookCaller:
+             raise RuntimeError(
+                 "Cannot directly call a historic hook - use call_historic instead."
+             )
+-        missing_args = self._verify_all_args_are_provided(kwargs)
++        self._verify_all_args_are_provided(kwargs)
+         firstresult = self.spec.opts.get("firstresult", False) if self.spec else False
+         # Copy because plugins may register other plugins during iteration (#438).
+-        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)
++        hookimpls = self._hookimpls.copy()
+         return self._hookexec(self.name, hookimpls, kwargs, firstresult)
+ 
+     def call_historic(
+@@ -564,12 +551,12 @@ class HookCaller:
+         """
+         assert self._call_history is not None
+         kwargs = kwargs or {}
+-        missing_args = self._verify_all_args_are_provided(kwargs)
++        self._verify_all_args_are_provided(kwargs)
+         self._call_history.append((kwargs, result_callback))
+         # Historizing hooks don't return results.
+         # Remember firstresult isn't compatible with historic.
+         # Copy because plugins may register other plugins during iteration (#438).
+-        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)
++        hookimpls = self._hookimpls.copy()
+         res = self._hookexec(self.name, hookimpls, kwargs, False)
+         if result_callback is None:
+             return
+@@ -587,13 +574,12 @@ class HookCaller:
+             raise RuntimeError(
+                 "Cannot directly call a historic hook - use call_historic instead."
+             )
+-        missing_args = self._verify_all_args_are_provided(kwargs)
++        self._verify_all_args_are_provided(kwargs)
+         opts = _HOOKIMPL_OPTS_DEFAULTS
+         hookimpls = self._hookimpls.copy()
+         for method in methods:
+             hookimpl = HookImpl(None, "\<temp\>", method, opts)
+             self._insert_hookimpl(hookimpls, hookimpl)
+-        hookimpls = self._filter_impls_for_kwargs(hookimpls, missing_args)
+         firstresult = self.spec.opts.get("firstresult", False) if self.spec else False
+         return self._hookexec(self.name, hookimpls, kwargs, firstresult)
+ 
+@@ -663,9 +649,7 @@ class _SubsetHookCaller(HookCaller):
+         )
+ 
+     def _remove_plugin(self, plugin: _Plugin) -\> None:
+-        raise RuntimeError(
+-            "Cannot remove plugins from a _SubsetHookCaller proxy."
+-        )
++        raise RuntimeError("Cannot remove plugins from a _SubsetHookCaller proxy.")
+ 
+ 
+ @final
+```
+
+The targeted regression test, full test suite, and the changed-file pre-commit hooks all pass.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>

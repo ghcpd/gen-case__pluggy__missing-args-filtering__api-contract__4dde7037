@@ -457,9 +457,7 @@ class HookCaller:
         return self._hookimpls.copy()
 
     @staticmethod
-    def _insert_hookimpl(
-        hookimpls: list[HookImpl], hookimpl: HookImpl
-    ) -> None:
+    def _insert_hookimpl(hookimpls: list[HookImpl], hookimpl: HookImpl) -> None:
         """Insert a hookimpl into a list respecting the ordering convention:
         1. trylast nonwrappers  2. nonwrappers  3. tryfirst nonwrappers
         4. trylast wrappers     5. wrappers     6. tryfirst wrappers
@@ -493,7 +491,9 @@ class HookCaller:
     def __repr__(self) -> str:
         return f"<HookCaller {self.name!r}>"
 
-    def _verify_all_args_are_provided(self, kwargs: Mapping[str, object]) -> frozenset[str]:
+    def _verify_all_args_are_provided(
+        self, kwargs: Mapping[str, object]
+    ) -> frozenset[str]:
         """Check that all spec-declared arguments are provided in kwargs.
 
         Returns the set of missing argument names (empty if all present).
@@ -503,7 +503,7 @@ class HookCaller:
         if self.spec:
             for argname in self.spec.argnames:
                 if argname not in kwargs:
-                    missing = frozenset(
+                    missing = tuple(
                         argname
                         for argname in self.spec.argnames
                         if argname not in kwargs.keys()
@@ -514,21 +514,8 @@ class HookCaller:
                         "cannot be found in this hook call",
                         stacklevel=2,
                     )
-                    return missing
+                    return frozenset(missing)
         return frozenset()
-
-    @staticmethod
-    def _filter_impls_for_kwargs(
-        hookimpls: list[HookImpl], missing_args: frozenset[str]
-    ) -> list[HookImpl]:
-        """Filter out implementations that require any of the missing arguments."""
-        if not missing_args:
-            return hookimpls
-        return [
-            impl
-            for impl in hookimpls
-            if not (set(impl.argnames) & missing_args)
-        ]
 
     def __call__(self, **kwargs: object) -> Any:
         """Call the hook.
@@ -543,10 +530,10 @@ class HookCaller:
             raise RuntimeError(
                 "Cannot directly call a historic hook - use call_historic instead."
             )
-        missing_args = self._verify_all_args_are_provided(kwargs)
+        self._verify_all_args_are_provided(kwargs)
         firstresult = self.spec.opts.get("firstresult", False) if self.spec else False
         # Copy because plugins may register other plugins during iteration (#438).
-        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)
+        hookimpls = self._hookimpls.copy()
         return self._hookexec(self.name, hookimpls, kwargs, firstresult)
 
     def call_historic(
@@ -564,12 +551,12 @@ class HookCaller:
         """
         assert self._call_history is not None
         kwargs = kwargs or {}
-        missing_args = self._verify_all_args_are_provided(kwargs)
+        self._verify_all_args_are_provided(kwargs)
         self._call_history.append((kwargs, result_callback))
         # Historizing hooks don't return results.
         # Remember firstresult isn't compatible with historic.
         # Copy because plugins may register other plugins during iteration (#438).
-        hookimpls = self._filter_impls_for_kwargs(self._hookimpls.copy(), missing_args)
+        hookimpls = self._hookimpls.copy()
         res = self._hookexec(self.name, hookimpls, kwargs, False)
         if result_callback is None:
             return
@@ -587,13 +574,12 @@ class HookCaller:
             raise RuntimeError(
                 "Cannot directly call a historic hook - use call_historic instead."
             )
-        missing_args = self._verify_all_args_are_provided(kwargs)
+        self._verify_all_args_are_provided(kwargs)
         opts = _HOOKIMPL_OPTS_DEFAULTS
         hookimpls = self._hookimpls.copy()
         for method in methods:
             hookimpl = HookImpl(None, "<temp>", method, opts)
             self._insert_hookimpl(hookimpls, hookimpl)
-        hookimpls = self._filter_impls_for_kwargs(hookimpls, missing_args)
         firstresult = self.spec.opts.get("firstresult", False) if self.spec else False
         return self._hookexec(self.name, hookimpls, kwargs, firstresult)
 
@@ -663,9 +649,7 @@ class _SubsetHookCaller(HookCaller):
         )
 
     def _remove_plugin(self, plugin: _Plugin) -> None:
-        raise RuntimeError(
-            "Cannot remove plugins from a _SubsetHookCaller proxy."
-        )
+        raise RuntimeError("Cannot remove plugins from a _SubsetHookCaller proxy.")
 
 
 @final
