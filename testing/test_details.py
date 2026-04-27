@@ -6,6 +6,7 @@ import pluggy
 from pluggy import HookimplMarker
 from pluggy import HookspecMarker
 from pluggy import PluginManager
+from pluggy._result import HookCallError
 
 
 hookspec = HookspecMarker("example")
@@ -168,17 +169,22 @@ def test_not_all_arguments_are_provided_issues_a_warning(pm: PluginManager) -> N
     pm.add_hookspecs(Spec)
 
     with pytest.warns(UserWarning, match=r"'arg1', 'arg2'.*cannot be found.*$"):
-        pm.hook.hello()
+        with pytest.raises(HookCallError):
+            pm.hook.hello()
     with pytest.warns(UserWarning, match=r"'arg2'.*cannot be found.*$"):
-        pm.hook.hello(arg1=1)
+        with pytest.raises(HookCallError):
+            pm.hook.hello(arg1=1)
     with pytest.warns(UserWarning, match=r"'arg1'.*cannot be found.*$"):
-        pm.hook.hello(arg2=2)
+        with pytest.raises(HookCallError):
+            pm.hook.hello(arg2=2)
 
     with pytest.warns(UserWarning, match=r"'arg1', 'arg2'.*cannot be found.*$"):
-        pm.hook.hello.call_extra([], kwargs=dict())
+        with pytest.raises(HookCallError):
+            pm.hook.hello.call_extra([], kwargs=dict())
 
     with pytest.warns(UserWarning, match=r"'arg1', 'arg2'.*cannot be found.*$"):
-        pm.hook.herstory.call_historic(kwargs=dict())
+        with pytest.raises(HookCallError):
+            pm.hook.herstory.call_historic(kwargs=dict())
 
 
 def test_repr() -> None:
