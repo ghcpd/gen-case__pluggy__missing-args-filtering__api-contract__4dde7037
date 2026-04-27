@@ -1,0 +1,76 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pytest-dev/pluggy
+- Local repo: /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_claude-opus-4.6_eabwdmci/repo  (read & edit files here)
+- Docker container: bugbash-66a55f11  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Hook calls with missing arguments silently succeed instead of raising an error
+
+After upgrading pluggy to the latest version, I'm seeing a subtle but breaking behavior change in my pytest plugin test suite.
+
+### What happened
+
+I have a plugin that registers hooks with required parameters. Previously, if I accidentally called a hook without providing all the required parameters, I'd get a clear error telling me that the call was missing arguments. Now, the call just... silently succeeds and returns an empty list, as if no plugins were registered at all.
+
+This is really confusing because my tests that were checking for proper error handling on bad hook calls are now failing — the expected error never gets raised.
+
+### How I noticed
+
+Our CI started failing after bumping the pluggy dependency. We have a test that intentionally calls a hook with the wrong number of arguments to verify that pluggy properly reports the problem. That test now fails because no error is raised anymore.
+
+I initially thought maybe something changed in our Python version (we recently updated from 3.11 to 3.12) or maybe some pytest internals changed, but after bisecting I'm pretty sure it's a pluggy change. Maybe something related to how warnings and deprecations interact? I see there's still a warning being emitted about the missing arguments, but the actual error that used to follow it is gone.
+
+### Expected behavior
+
+Calling a hook without all the declared arguments should raise an error (after the deprecation warning), so plugin authors can catch mistakes early.
+
+### Actual behavior
+
+The call completes without error and seems to just skip over any plugin implementations that needed the missing argument. No traceback, no indication anything went wrong — just silently does nothing.
+
+### Impact
+
+This is a pretty serious regression for us because:
+- Tests that verify argument validation are now broken
+- In production, a typo or refactoring mistake in hook calls could silently disable plugins without any indication
+- The warning is easy to miss if you're not specifically looking for it
+
+### Environment
+- Python 3.12.1
+- pluggy latest (just upgraded today)  
+- pytest 8.x
+- Ubuntu 22.04 in Docker
+- Also reproduced on macOS with Python 3.11.7
+
+I wonder if this is related to some backwards compatibility shim that was added? Or maybe the warning system changed and the error path got accidentally bypassed?
+
+## Setup (if needed)
+```bash
+docker exec bugbash-66a55f11 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_claude-opus-4.6_eabwdmci/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-66a55f11 bash -c "cd /repo && python3 -m pytest testing/test_pluginmanager.py::test_call_with_too_few_args -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_claude-opus-4.6_eabwdmci/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_claude-opus-4.6_eabwdmci/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-66a55f11 bash -c "cd /repo && python3 -m pytest testing/test_pluginmanager.py::test_call_with_too_few_args -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__pluggy__missing-args-filtering__api-contract__4dde7037_claude-opus-4.6_eabwdmci/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
