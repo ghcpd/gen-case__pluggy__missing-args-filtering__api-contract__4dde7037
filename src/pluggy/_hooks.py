@@ -22,6 +22,7 @@ from typing import TypedDict
 from typing import TypeVar
 import warnings
 
+from ._result import HookCallError
 from ._result import Result
 
 
@@ -514,7 +515,9 @@ class HookCaller:
                         "cannot be found in this hook call",
                         stacklevel=2,
                     )
-                    return missing
+                    raise HookCallError(
+                        f"hook call must provide argument(s) {notincall}"
+                    )
         return frozenset()
 
     @staticmethod
